@@ -42,6 +42,24 @@ Ou abra os `.mq5` de `Experts\Cardume` no MetaEditor e pressione F7. Esperado:
 4. Arraste o `CardumeColetor` para **outro** gráfico do mesmo símbolo e deixe ligado.
 5. Rode o `CardumeDiagFlags` (veja [DIAGNOSTICO.md](DIAGNOSTICO.md)).
 
+## MT5 em outro disco (C: cheio)
+
+O MT5 grava a pasta de dados em `%APPDATA%` (no C:), mesmo instalado em outro disco.
+Para manter tudo fora do C::
+
+1. Instale com `/path` e use o **modo portátil** (`terminal64.exe /portable`; ponha
+   `/portable` também nos atalhos). A pasta de dados passa a ser a própria pasta de
+   instalação.
+2. A pasta `Common` continua no `%APPDATA%`. Redirecione a subpasta do Cardume
+   (ticks, book, diário, diagnósticos) com `-DadosEm`:
+
+```powershell
+.\scripts\instalar.ps1 -PastaDados "D:\MT5" -DadosEm "D:\Cardume-dados"
+.\scripts\compilar.ps1 -MetaEditor "D:\MT5\MetaEditor64.exe" -PastaMQL5 "D:\MT5\MQL5" -Portatil
+```
+
+O MT5 ainda guarda alguns MB de cache próprio no `%APPDATA%`; isso não dá para evitar.
+
 ## Rolagem de contrato
 
 O WIN vence nos meses pares (quarta-feira mais próxima do dia 15). O EA avisa quando
