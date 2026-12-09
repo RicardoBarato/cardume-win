@@ -51,3 +51,5 @@ jobs:
             echo "Use apenas ASCII nos arquivos MQL5 (sem acentos)."; exit 1
           fi
           echo "OK"
+      - name: Todo include aponta para arquivo versionado
+        run: python3 scripts/verificar_includes.py

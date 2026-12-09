@@ -18,9 +18,9 @@ book_*.csv
 negocios_*.csv
 otimizacao_*.csv
 diag_flags_*.csv
-dados/
-Tester/
-Common/
+/dados/
+/Tester/
+/Common/
 
 # --- Relatorios e capturas com dados de conta ---
 ReportTester*.html
