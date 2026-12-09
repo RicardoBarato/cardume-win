@@ -1,0 +1,30 @@
+name: Resultado do diagnóstico de flags
+description: Compartilhe o que o CardumeDiagFlags mediu no feed da sua corretora
+labels: [diagnostico]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ajuda a comunidade a saber quais feeds entregam o lado agressor e se o tester preserva as flags.
+        **Só contagens.** Sem número de conta, login ou servidor.
+  - type: input
+    id: corretora
+    attributes:
+      label: Corretora (nome público)
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build do MT5
+  - type: textarea
+    id: csv
+    attributes:
+      label: Linhas do diag_flags_<SIMBOLO>.csv (live e tester, mesmos dias)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: obs
+    attributes:
+      label: Observações

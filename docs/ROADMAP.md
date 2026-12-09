@@ -1,0 +1,51 @@
+# Roadmap
+
+Baseado no [relatório de pesquisa de 12/2026](pesquisa/2026-12-metodos-winfut-mt5.md).
+Cada fase só avança quando a anterior estiver validada.
+
+## Fase 0 — Fundação *(em andamento)*
+
+- [x] Núcleo MQL5: sessão B3, guarda de conta real, kill switch, stop obrigatório, zeragem no vencimento
+- [x] Plugins de estratégia (`Nenhuma`, `Aleatoria` como benchmark)
+- [x] Diário de negócios e exportação diária de cada passe de otimização
+- [x] Coletor de ticks e book
+- [x] Diagnóstico de flags de agressão
+- [x] Validação em Python: DSR, PBO/CSCV, Monte Carlo, walk-forward, custos, benchmark
+- [ ] **Experimento das flags:** rodar o diagnóstico ao vivo e no tester nos mesmos dias (MT5 da corretora)
+- [ ] Medir quantos níveis de book a corretora entrega
+- [ ] Ligar o coletor diariamente em conta demo
+- [ ] Teste de infraestrutura: estratégia `Aleatoria` no tester e em demo, conferindo zeragem, kill switch e diário
+- [ ] Confirmar em fonte primária: grade horária vigente, tabela de tarifas B3, margem, corretagem
+
+## Fase 1 — Primeira estratégia (baixa frequência)
+
+- [ ] **Momentum de fim de dia** (r_ROD, Baltussen et al. 2021): sinal ~30 min antes do fechamento, operação na última meia hora, zerado no fechamento; variante com concordância da primeira meia hora
+- [ ] **Noise area + VWAP** (Zarattini, Aziz & Barbon) como segunda candidata
+- [ ] Regra pré-registrada, teste contrato a contrato com ticks reais, DSR contando todas as variantes, PBO
+- [ ] Filtros de regime testados como variáveis: range da 1ª hora vs ATR, dias de payroll/CPI/Copom, WDO
+- [ ] Incubação de 1–3 meses em demo ou com 1 contrato
+
+## Fase 2 — Fluxo do tape como filtro
+
+*Começa quando o diagnóstico confirmar que as flags sobrevivem no tester.*
+
+- [ ] Delta/CVD com regras explícitas (só negócios; flag 0 à parte; 96 indefinido; leilões fora; CVD zerado por sessão)
+- [ ] Footprint, absorção, sweeps, lotes grandes
+- [ ] Cada filtro entra só se melhorar o DSR da Fase 1 fora da amostra
+- [ ] Filtro diário de posição de estrangeiros (Boletim Diário do Mercado da B3, D+1/D+2)
+
+## Fase 3 — Book *(após 6+ meses de dados gravados)*
+
+- [ ] OBI, OFI multinível, microprice como filtro e como lógica de execução (passiva vs agressiva)
+- [ ] Replay por símbolo customizado ou conversão para hftbacktest (fila e latência)
+- [ ] Pesquisa: detecção de iceberg
+
+## Fase 4 — Machine learning
+
+- [ ] Meta-labeling com triple barrier sobre os sinais das fases anteriores
+- [ ] Purged/embargoed CV; exportação ONNX executada no EA
+
+## Fora do roadmap (por falta de evidência ou de dados)
+
+Saldo por corretora (não disponível no MT5), VPIN como sinal direcional, ORB puro de
+5 minutos, gap fade simples, arbitragem de lead-lag.

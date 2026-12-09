@@ -1,0 +1,45 @@
+//+------------------------------------------------------------------+
+//| Cardume - robo open source para o mini indice (WIN) na B3         |
+//| Licenca: GPL-3.0 - veja LICENSE na raiz do repositorio            |
+//|                                                                  |
+//| Defs.mqh: constantes e enumeracoes compartilhadas por todo o      |
+//| projeto. Codigo em ASCII puro (sem acentos) de proposito: o       |
+//| MetaEditor nao trata bem UTF-8 sem BOM.                           |
+//+------------------------------------------------------------------+
+#ifndef CARDUME_CORE_DEFS_MQH
+#define CARDUME_CORE_DEFS_MQH
+
+#define CARDUME_NOME      "Cardume"
+#define CARDUME_VERSAO    "0.1.0"
+// Pasta dentro de <Terminal>\Common\Files onde tudo e gravado.
+#define CARDUME_PASTA     "Cardume"
+// Variavel global do terminal que funciona como botao de parada manual.
+// Crie com F3 (Variaveis Globais) e valor 1 para zerar e parar o robo.
+#define CARDUME_GV_PARAR  "CARDUME_PARAR"
+
+// Sinal devolvido por uma estrategia.
+enum ENUM_CARD_SINAL
+  {
+   CARD_SINAL_NENHUM = 0,   // nada a fazer
+   CARD_SINAL_COMPRA = 1,   // quer estar comprado
+   CARD_SINAL_VENDA  = -1,  // quer estar vendido
+   CARD_SINAL_ZERAR  = 2    // quer estar fora do mercado
+  };
+
+// Estrategias disponiveis (cada uma e um plugin em Include/Cardume/Strategies).
+enum ENUM_CARD_ESTRATEGIA
+  {
+   CARD_EST_NENHUMA   = 0,  // Nenhuma (modo observador, nao opera)
+   CARD_EST_ALEATORIA = 1   // Aleatoria (benchmark / teste de infraestrutura)
+  };
+
+// Niveis de log.
+enum ENUM_CARD_LOG
+  {
+   CARD_LOG_DEBUG = 0,      // Debug (tudo)
+   CARD_LOG_INFO  = 1,      // Info
+   CARD_LOG_AVISO = 2,      // Avisos
+   CARD_LOG_ERRO  = 3       // Somente erros
+  };
+
+#endif

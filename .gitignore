@@ -1,0 +1,53 @@
+# --- MetaTrader 5: binarios e arquivos do terminal (NUNCA versionar) ---
+*.ex5
+*.ex4
+*.log
+*.ini
+*.dat
+*.hcc
+*.hst
+*.tkc
+*.srv
+# Presets podem conter parametros de producao: versione so os de exemplo em presets/exemplos
+*.set
+!presets/exemplos/*.set
+
+# --- Dados gerados pelo Cardume (ficam em Common\Files\Cardume) ---
+ticks_*.csv
+book_*.csv
+negocios_*.csv
+otimizacao_*.csv
+diag_flags_*.csv
+dados/
+Tester/
+Common/
+
+# --- Relatorios e capturas com dados de conta ---
+ReportTester*.html
+ReportTester*.xml
+*.htm
+relatorios/
+prints/
+
+# --- Segredos ---
+.env
+*.pem
+*.key
+*.pfx
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# --- Editores / SO ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,36 @@
+name: Bug
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Não cole** número de conta, login, servidor, saldo ou caminhos da sua máquina.
+        Se o bug faz o robô operar quando não deveria, use *Security → Report a vulnerability*.
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      description: Símbolo, timeframe, parâmetros relevantes, ao vivo ou tester.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log da aba Experts
+      description: Linhas [Cardume][...] (remova dados da conta).
+      render: text
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Cardume e build do MT5

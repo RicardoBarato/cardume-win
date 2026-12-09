@@ -1,0 +1,46 @@
+name: Proposta de estratégia ou filtro
+description: Pré-registro de uma ideia antes de testar
+labels: [estrategia]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pré-registre **antes** de olhar resultados. Tudo que for testado depois conta no número de testes (DSR).
+        Veja docs/VALIDACAO.md.
+  - type: textarea
+    id: hipotese
+    attributes:
+      label: Hipótese e evidência
+      description: Por que deveria funcionar no WIN? Cite estudos ou dados.
+    validations:
+      required: true
+  - type: textarea
+    id: regra
+    attributes:
+      label: Regra exata
+      description: Entrada, saída, stop, horários. Sem ambiguidade.
+    validations:
+      required: true
+  - type: textarea
+    id: parametros
+    attributes:
+      label: Parâmetros e faixas que serão testados
+    validations:
+      required: true
+  - type: textarea
+    id: dados
+    attributes:
+      label: Período de treino, de teste e holdout final
+    validations:
+      required: true
+  - type: dropdown
+    id: dados_necessarios
+    attributes:
+      label: Dados necessários
+      options:
+        - OHLC / volume real (backtestável no MT5)
+        - Ticks com agressor (depende do diagnóstico de flags)
+        - Book (só com acervo do coletor)
+        - Fonte externa
+    validations:
+      required: true

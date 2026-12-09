@@ -1,0 +1,16 @@
+# Pesquisa
+
+Base de conhecimento do Cardume. Toda decisão de projeto deve apontar para cá ou para
+uma fonte equivalente.
+
+| Documento | Conteúdo |
+|---|---|
+| [2026-12-metodos-winfut-mt5.md](2026-12-metodos-winfut-mt5.md) | Relatório consolidado: o que funciona, o que é viável no MT5, roadmap e tabela de viabilidade |
+| [notas/order_flow_mt5_b3.md](notas/order_flow_mt5_b3.md) | Order flow e o que o MT5 entrega na B3 (flags, book, tester) |
+| [notas/players_e_dados_b3.md](notas/players_e_dados_b3.md) | Leitura de grandes players e dados públicos da B3 por tipo de investidor |
+| [notas/estrategias_intraday.md](notas/estrategias_intraday.md) | Evidência de estratégias intraday em futuros de índice |
+| [notas/validacao_e_custos_win.md](notas/validacao_e_custos_win.md) | Validação robusta e especificações/custos do WIN |
+| [notas/projetos_open_source.md](notas/projetos_open_source.md) | Projetos open source, licenças e enquadramento CVM |
+
+As notas incluem uma seção de lacunas: itens não confirmados em fonte primária são
+boas primeiras contribuições.

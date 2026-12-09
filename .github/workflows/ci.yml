@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  privacidade:
+    name: Privacidade
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Nada pessoal no repositorio
+        run: python scripts/verificar_privacidade.py
+      - name: Segredos no historico (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  python:
+    name: Validacao (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  mql5-ascii:
+    name: MQL5 em ASCII
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arquivos .mq5/.mqh sem caracteres fora do ASCII
+        run: |
+          if grep -rnP '[^\x00-\x7F]' --include='*.mq5' --include='*.mqh' mql5/; then
+            echo "Use apenas ASCII nos arquivos MQL5 (sem acentos)."; exit 1
+          fi
+          echo "OK"

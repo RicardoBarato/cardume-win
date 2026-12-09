@@ -1,0 +1,8 @@
+* text=auto
+*.mq5 text eol=crlf diff=cpp
+*.mqh text eol=crlf diff=cpp
+*.ps1 text eol=crlf
+*.py  text eol=lf
+*.md  text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
