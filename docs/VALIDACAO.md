@@ -31,7 +31,7 @@ cardume-validacao custos --slippage 1
 ## 3. Otimização com exportação
 
 Rode a otimização normalmente com o EA `Cardume`. Ele grava o resultado **diário de
-todos os passes** em `Common\Files\Cardume\otimizacao_*_diario.csv` e
+todos os passes** em `MQL5\Files\Cardume\otimizacao_*_diario.csv` (pasta de dados do terminal) e
 `otimizacao_*_passes.csv`. Guarde também as otimizações descartadas: elas contam.
 
 ## 4. Overfitting: DSR e PBO

@@ -14,7 +14,7 @@ flowchart LR
         COL["CardumeColetor.mq5<br/>ticks + book"]
         DIAG["CardumeDiagFlags.mq5<br/>diagnóstico"]
     end
-    subgraph Arquivos["Common\\Files\\Cardume"]
+    subgraph Arquivos["MQL5\\Files\\Cardume"]
         NEG["negocios_*.csv"]
         OTI["otimizacao_*.csv"]
         DAD["dados/SIMB/ticks_*.csv<br/>book_*.csv"]
@@ -68,7 +68,7 @@ Include/Cardume/
 | Netting e magic number | A B3 é netting: uma posição por símbolo. O robô identifica a sua pelo magic. |
 | Horários sempre em parâmetros | A B3 muda a grade (ex.: horário de verão dos EUA). |
 | Série contínua (`WIN$`) bloqueada ao vivo | Não é negociável; serve só para estudo. |
-| Arquivos em `Common\Files` | Mesmo lugar ao vivo e no tester; fácil de achar pelo Python. |
+| Arquivos em `MQL5\Files` do terminal | Seguem a pasta de dados (inclusive no modo portátil, fora do C:). No tester ficam na pasta do agente. Para usar a pasta `Common`, troque `CARDUME_ARQ_COMUM` em `Defs.mqh`. |
 | Código MQL5 em ASCII | O MetaEditor não trata bem UTF-8 sem BOM. |
 
 ## Fases seguintes

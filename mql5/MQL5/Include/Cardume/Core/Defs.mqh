@@ -11,8 +11,13 @@
 
 #define CARDUME_NOME      "Cardume"
 #define CARDUME_VERSAO    "0.1.0"
-// Pasta dentro de <Terminal>\Common\Files onde tudo e gravado.
+// Pasta dentro de <pasta de dados>\MQL5\Files onde tudo e gravado.
+// No tester, cada agente grava na sua propria pasta: Tester\Agent-*\MQL5\Files.
 #define CARDUME_PASTA     "Cardume"
+// Flag extra dos FileOpen. 0 = pasta MQL5\Files do terminal (segue o terminal,
+// inclusive no modo portatil). Troque por FILE_COMMON para usar a pasta Common
+// (sempre em %APPDATA%, compartilhada entre terminais e agentes do tester).
+#define CARDUME_ARQ_COMUM 0
 // Variavel global do terminal que funciona como botao de parada manual.
 // Crie com F3 (Variaveis Globais) e valor 1 para zerar e parar o robo.
 #define CARDUME_GV_PARAR  "CARDUME_PARAR"

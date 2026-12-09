@@ -4,6 +4,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Versão do projeto em `CARDUME_VERSAO` (Defs.mqh); o `#property version` dos EAs segue o
 formato exigido pelo MT5 (`x.yy`).
 
+## [Não lançado]
+
+### Alterado
+- Os EAs gravam em `MQL5\Files\Cardume` da pasta de dados do terminal, não mais em
+  `Common\Files`: os arquivos seguem o terminal (inclusive no modo portátil, fora do C:).
+  No tester, ficam na pasta do agente. Constante `CARDUME_ARQ_COMUM` em `Defs.mqh`.
+- `CardumeDiagFlags` registra no log quando não consegue gravar o CSV.
+
+### Corrigido
+- `OptimizationExport.mqh` estava fora do git por uma regra do `.gitignore`; o CI agora
+  confere se todo `#include` aponta para arquivo versionado.
+
+### Documentação
+- Primeiro resultado do diagnóstico de flags (`docs/DIAGNOSTICO.md`).
+- Instalação em outro disco com MT5 portátil (`docs/INSTALACAO.md`).
+
 ## [0.1.0] — 2026-12-09 — Fase 0 (fundação)
 
 ### Adicionado

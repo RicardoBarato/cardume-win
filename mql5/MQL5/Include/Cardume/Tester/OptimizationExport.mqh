@@ -10,8 +10,8 @@
 //|  - cada agente, em OnTester, soma o resultado por dia e envia um  |
 //|    "frame" ao terminal (FrameAdd);                                |
 //|  - o terminal, em OnTesterPass, grava os frames em CSV:           |
-//|    Common\Files\Cardume\otimizacao_<SIMB>_<data>_passes.csv       |
-//|    Common\Files\Cardume\otimizacao_<SIMB>_<data>_diario.csv       |
+//|    MQL5\Files\Cardume\otimizacao_<SIMB>_<data>_passes.csv         |
+//|    MQL5\Files\Cardume\otimizacao_<SIMB>_<data>_diario.csv         |
 //|  - python/cardume_validacao le esses arquivos (veja docs).        |
 //| Licenca: GPL-3.0                                                  |
 //+------------------------------------------------------------------+
@@ -88,8 +88,8 @@ public:
       TimeToStruct(TimeLocal(), d);
       string base = StringFormat("%s\\otimizacao_%s_%04d%02d%02d_%02d%02d", CARDUME_PASTA, simbolo,
                                  d.year, d.mon, d.day, d.hour, d.min);
-      m_hPasses = FileOpen(base + "_passes.csv", FILE_WRITE | FILE_CSV | FILE_ANSI | FILE_COMMON, ';');
-      m_hDiario = FileOpen(base + "_diario.csv", FILE_WRITE | FILE_CSV | FILE_ANSI | FILE_COMMON, ';');
+      m_hPasses = FileOpen(base + "_passes.csv", FILE_WRITE | FILE_CSV | FILE_ANSI | CARDUME_ARQ_COMUM, ';');
+      m_hDiario = FileOpen(base + "_diario.csv", FILE_WRITE | FILE_CSV | FILE_ANSI | CARDUME_ARQ_COMUM, ';');
       if(m_hPasses == INVALID_HANDLE || m_hDiario == INVALID_HANDLE)
         {
          CLog::Erro("Nao foi possivel criar os arquivos de otimizacao: " + IntegerToString(GetLastError()));
@@ -97,7 +97,7 @@ public:
         }
       FileWrite(m_hPasses, "passe", "lucro_liquido", "parametros");
       FileWrite(m_hDiario, "passe", "dia", "resultado");
-      CLog::Info("Exportando passes para Common\\Files\\" + base + "_*.csv");
+      CLog::Info("Exportando passes para MQL5\\Files\\" + base + "_*.csv");
      }
 
    void              ProcessarFrames(void)

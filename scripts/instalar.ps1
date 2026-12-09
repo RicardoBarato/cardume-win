@@ -9,21 +9,15 @@
   Junctions nao exigem administrador. Um "git pull" passa a atualizar o MT5.
   Sem -PastaDados, lista as pastas de dados encontradas.
 
-  Com -DadosEm, a pasta Common\Files\Cardume (onde o Cardume grava ticks,
-  book, diario e diagnosticos) vira uma junction para outro disco. Util quando
-  o C: esta cheio: o MT5 sempre usa %APPDATA%\MetaQuotes\Terminal\Common,
-  mesmo instalado em outro disco ou em modo portatil.
-
   No MT5: Arquivo -> Abrir pasta de dados, para descobrir a pasta certa.
 
 .EXAMPLE
   .\scripts\instalar.ps1 -PastaDados "$env:APPDATA\MetaQuotes\Terminal\<ID>"
   .\scripts\instalar.ps1 -PastaDados "..." -Remover
-  .\scripts\instalar.ps1 -PastaDados "D:\MT5" -DadosEm "D:\Cardume-dados"   # MT5 portatil + dados fora do C:
+  .\scripts\instalar.ps1 -PastaDados "D:\MT5"     # MT5 portatil: a pasta de dados e a de instalacao
 #>
 param(
   [string]$PastaDados = "",
-  [string]$DadosEm = "",
   [switch]$Remover
 )
 $ErrorActionPreference = "Stop"
@@ -64,23 +58,6 @@ foreach ($l in $links) {
     Write-Host "Ligado: $($l.Link) -> $($l.Alvo)"
   }
 }
-if ($DadosEm -and -not $Remover) {
-  $comum = Join-Path $env:APPDATA "MetaQuotes\Terminal\Common\Files\Cardume"
-  New-Item -ItemType Directory -Force (Split-Path $comum) | Out-Null
-  New-Item -ItemType Directory -Force $DadosEm | Out-Null
-  $existe = Get-Item -LiteralPath $comum -ErrorAction SilentlyContinue
-  if ($existe -and $existe.LinkType -ne "Junction") {
-    if (Get-ChildItem -LiteralPath $comum -Force) {
-      throw "'$comum' ja tem arquivos. Mova-os para '$DadosEm' e apague a pasta antes (nao vou apagar seus dados)."
-    }
-    Remove-Item -LiteralPath $comum
-  } elseif ($existe) {
-    $existe.Delete()
-  }
-  New-Item -ItemType Junction -Path $comum -Target $DadosEm | Out-Null
-  Write-Host "Dados do Cardume: $comum -> $DadosEm"
-}
-
 if (-not $Remover) {
   Write-Host "`nPronto. Compile com .\scripts\compilar.ps1 ou pelo MetaEditor (F7)."
 }

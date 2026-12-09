@@ -75,7 +75,7 @@ A segunda implicação é de expectativa. O edge plausível no WIN é fino, com 
 | Campos de MqlTick, flags BUY/SELL, CopyTicks e cache | Verificado (doc oficial MQL5) | [MqlTick](https://www.mql5.com/en/docs/constants/structures/mqltick); [CopyTicks](https://www.mql5.com/en/docs/series/copyticks) |
 | Book só ao vivo, sem histórico no tester | Verificado (MQL5 Book) | [MQL5 Book](https://www.mql5.com/en/book/automation/marketbook) |
 | Flags perdidas em símbolo customizado | Verificado (MQL5 Book) | [MQL5 Book](https://www.mql5.com/en/book/advanced/custom_symbols/custom_symbols_ticks) |
-| Mapeamento das flags na B3 (56/88, flag 0, flag 96) | Só fórum; **pendente de teste empírico na Clear** | [Fórum 304098](https://www.mql5.com/en/forum/304098) |
+| Mapeamento das flags na B3 (56/88, flag 0, flag 96) | **Medido em 2026-12-09 na Clear:** 56 = compra, 88 = venda, ~1,6% com 120 (ambos), nenhum sem lado; tester preserva as flags com ~3% menos negócios. Ver [DIAGNOSTICO.md](../DIAGNOSTICO.md) | [Fórum 304098](https://www.mql5.com/en/forum/304098) |
 | Flags BUY/SELL preservadas no histórico do tester | **Pendente** (não documentado) | — |
 | Profundidade de book (níveis) da Clear para WIN | **Pendente** | — |
 | Especificações WIN (ponto, tick, vencimento) | Verificado (B3) | [B3](https://b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm) |

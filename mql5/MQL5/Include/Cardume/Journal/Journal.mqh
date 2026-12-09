@@ -3,7 +3,7 @@
 //| Diario de negocios em CSV, para auditoria e para o pipeline de    |
 //| validacao em Python (Monte Carlo, benchmark aleatorio).           |
 //|                                                                  |
-//| Arquivo: <Terminal>\Common\Files\Cardume\negocios_<SIMB>_<MAGIC>  |
+//| Arquivo: MQL5\Files\Cardume\negocios_<SIMB>_<MAGIC>              |
 //|          _<modo>.csv  (modo = live ou tester)                     |
 //| Desligado durante otimizacao (muitos agentes no mesmo arquivo).   |
 //| Licenca: GPL-3.0                                                  |
@@ -33,7 +33,7 @@ public:
       string modo = MQLInfoInteger(MQL_TESTER) ? "tester" : "live";
       m_arquivo = StringFormat("%s\\negocios_%s_%I64u_%s.csv", CARDUME_PASTA, simbolo, magic, modo);
       if(m_ativo)
-         CLog::Info("Diario de negocios: Common\\Files\\" + m_arquivo);
+         CLog::Info("Diario de negocios: MQL5\\Files\\" + m_arquivo);
      }
 
    // Chame em OnTradeTransaction.
@@ -48,7 +48,7 @@ public:
       if((ulong)HistoryDealGetInteger(trans.deal, DEAL_MAGIC) != m_magic)
          return;
 
-      int h = FileOpen(m_arquivo, FILE_READ | FILE_WRITE | FILE_CSV | FILE_ANSI | FILE_COMMON | FILE_SHARE_READ, ';');
+      int h = FileOpen(m_arquivo, FILE_READ | FILE_WRITE | FILE_CSV | FILE_ANSI | CARDUME_ARQ_COMUM | FILE_SHARE_READ, ';');
       if(h == INVALID_HANDLE)
         {
          CLog::Erro("Nao foi possivel abrir o diario: " + IntegerToString(GetLastError()));

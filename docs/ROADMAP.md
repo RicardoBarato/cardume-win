@@ -11,7 +11,9 @@ Cada fase só avança quando a anterior estiver validada.
 - [x] Coletor de ticks e book
 - [x] Diagnóstico de flags de agressão
 - [x] Validação em Python: DSR, PBO/CSCV, Monte Carlo, walk-forward, custos, benchmark
-- [ ] **Experimento das flags:** rodar o diagnóstico ao vivo e no tester nos mesmos dias (MT5 da corretora)
+- [x] **Experimento das flags** (2026-12-09): feed entrega o agressor em ~98,4% dos negócios; tester preserva as flags, com ~3% menos negócios ([resultado](DIAGNOSTICO.md#resultados-medidos))
+- [ ] Explicar a diferença de ~3% entre tester e ao vivo antes de calibrar limiares absolutos de delta
+- [ ] Conta MT5 da Clear vem em modo **hedge**: revisar o executor (reversão, uma posição por magic) e testar em hedge antes da Fase 1
 - [ ] Medir quantos níveis de book a corretora entrega
 - [ ] Ligar o coletor diariamente em conta demo
 - [ ] Teste de infraestrutura: estratégia `Aleatoria` no tester e em demo, conferindo zeragem, kill switch e diário

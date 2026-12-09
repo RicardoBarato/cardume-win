@@ -12,7 +12,7 @@
 *.set
 !presets/exemplos/*.set
 
-# --- Dados gerados pelo Cardume (ficam em Common\Files\Cardume) ---
+# --- Dados gerados pelo Cardume (ficam em <pasta de dados>\MQL5\Files\Cardume) ---
 ticks_*.csv
 book_*.csv
 negocios_*.csv

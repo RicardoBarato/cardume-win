@@ -11,7 +11,7 @@
 //|  3. Compare os dois CSVs. Se compra/venda baterem, delta e CVD    |
 //|     podem ser backtestados com confianca (Fase 2).                |
 //|                                                                  |
-//| Saida: Common\Files\Cardume\diag_flags_<SIMBOLO>.csv              |
+//| Saida: MQL5\Files\Cardume\diag_flags_<SIMBOLO>.csv                |
 //| NAO envia ordens.                                                 |
 //| Licenca: GPL-3.0                                                  |
 //+------------------------------------------------------------------+
@@ -54,9 +54,12 @@ void AnalisarDia(const datetime dia, const datetime ate)
                            c.semLado, pctLado, c.Delta(), c.HistogramaTexto()));
 
    string nome = StringFormat("%s\\diag_flags_%s.csv", CARDUME_PASTA, _Symbol);
-   int h = FileOpen(nome, FILE_READ | FILE_WRITE | FILE_CSV | FILE_ANSI | FILE_COMMON | FILE_SHARE_READ, ';');
+   int h = FileOpen(nome, FILE_READ | FILE_WRITE | FILE_CSV | FILE_ANSI | CARDUME_ARQ_COMUM | FILE_SHARE_READ, ';');
    if(h == INVALID_HANDLE)
+     {
+      CLog::Erro("Nao foi possivel abrir " + nome + " erro " + IntegerToString(GetLastError()));
       return;
+     }
    if(FileSize(h) == 0)
       FileWrite(h, "modo", "dia", "ticks", "compra", "venda", "indefinido", "sem_lado", "nao_negocio",
                 "vol_compra", "vol_venda", "vol_indefinido", "vol_sem_lado", "delta", "pct_com_lado", "histograma_flags");
@@ -84,7 +87,7 @@ int OnInit(void)
             continue;
          AnalisarDia(dia, dia + 86400);
         }
-      CLog::Info("Analise ao vivo concluida. Resultado em Common\\Files\\" + CARDUME_PASTA + "\\diag_flags_" + _Symbol + ".csv");
+      CLog::Info("Analise ao vivo concluida. Resultado em MQL5\\Files\\" + CARDUME_PASTA + "\\diag_flags_" + _Symbol + ".csv");
      }
    g_diaAtual = CardInicioDoDia(TimeCurrent());
    return INIT_SUCCEEDED;

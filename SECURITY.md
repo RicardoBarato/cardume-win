@@ -9,7 +9,7 @@ neste repositório (GitHub Security Advisories).
 
 ## Protegendo seus dados
 
-O Cardume grava arquivos apenas em `<Terminal>\Common\Files\Cardume\`. Esses arquivos
+O Cardume grava arquivos apenas em `<pasta de dados>\MQL5\Files\Cardume\` (e, no tester, na pasta do agente). Esses arquivos
 (diário de negócios, ticks, book, otimizações) **são seus** e não devem ir para o
 repositório. Antes de qualquer commit:
 

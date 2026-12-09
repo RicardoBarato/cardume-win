@@ -21,7 +21,7 @@ desde já, nunca teremos dados para testar OBI, OFI e microprice no WIN. O
 
 ## Arquivos
 
-`%APPDATA%\MetaQuotes\Terminal\Common\Files\Cardume\dados\<SIMBOLO>\`
+`<pasta de dados do terminal>\MQL5\Files\Cardume\dados\<SIMBOLO>\` (no MT5: *Arquivo → Abrir pasta de dados*)
 
 ### `ticks_AAAAMMDD.csv`
 

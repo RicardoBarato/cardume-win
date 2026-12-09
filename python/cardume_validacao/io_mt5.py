@@ -1,7 +1,7 @@
 """Leitura dos arquivos gravados pelos EAs do Cardume.
 
-Todos ficam em <Terminal>\\Common\\Files\\Cardume\\ (no Windows:
-%APPDATA%\\MetaQuotes\\Terminal\\Common\\Files\\Cardume\\), separados por ';',
+Ficam em <pasta de dados>\\MQL5\\Files\\Cardume\\ (no tester, na pasta do
+agente: Tester\\Agent-*\\MQL5\\Files\\Cardume\\), separados por ';',
 codificacao ANSI (cp1252).
 
 - otimizacao_<SIMB>_<data>_passes.csv  passe;lucro_liquido;parametros

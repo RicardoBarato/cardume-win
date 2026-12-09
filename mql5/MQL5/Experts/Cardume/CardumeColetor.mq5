@@ -9,7 +9,7 @@
 //|                                                                  |
 //| NAO envia ordens. So roda ao vivo (o tester nao tem book).        |
 //|                                                                  |
-//| Saida (Common\Files\Cardume\dados\<SIMBOLO>\):                    |
+//| Saida (MQL5\Files\Cardume\dados\<SIMBOLO>\):                      |
 //|   ticks_AAAAMMDD.csv : time_msc;bid;ask;last;volume;flags         |
 //|   book_AAAAMMDD.csv  : local_msc;tick_msc;bid1;vbid1;...;ask1;... |
 //| Formato detalhado em docs/COLETOR.md.                             |
@@ -57,7 +57,7 @@ public:
          return true;
       Fechar();
       string nome = StringFormat("%s\\dados\\%s\\%s_%s.csv", CARDUME_PASTA, m_simbolo, m_prefixo, dia);
-      m_h = FileOpen(nome, FILE_READ | FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON | FILE_SHARE_READ);
+      m_h = FileOpen(nome, FILE_READ | FILE_WRITE | FILE_TXT | FILE_ANSI | CARDUME_ARQ_COMUM | FILE_SHARE_READ);
       if(m_h == INVALID_HANDLE)
         {
          CLog::Erro("Nao foi possivel abrir " + nome + " erro " + IntegerToString(GetLastError()));
@@ -67,7 +67,7 @@ public:
          FileWriteString(m_h, m_cabecalho + "\r\n");
       FileSeek(m_h, 0, SEEK_END);
       m_dia = dia;
-      CLog::Info("Gravando em Common\\Files\\" + nome);
+      CLog::Info("Gravando em MQL5\\Files\\" + nome);
       return true;
      }
 
