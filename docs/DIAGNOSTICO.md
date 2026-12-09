@@ -74,3 +74,34 @@ ressalva de que valores absolutos diferem alguns por cento do ao vivo. Antes de
 calibrar limiares absolutos (ex.: "delta > N contratos"), descobrir de onde vêm os
 3% (hipóteses: negócios agrupados no mesmo milissegundo, ticks corrigidos/cancelados
 pela bolsa, ou fora do pregão regular). Preferir medidas relativas (delta / volume).
+
+### Séries contínuas (`WIN$`, `WIN@` e variantes) — 2026-12-09
+
+A corretora publica seis séries contínuas do WIN (em `BMF\SERIES CONTINUAS`), todas
+**não negociáveis**:
+
+| Símbolo | Troca de contrato | Ajuste do passado |
+|---|---|---|
+| `WIN$` | por liquidez | proporcional |
+| `WIN$D` | por liquidez | por diferença |
+| `WIN$N` | por liquidez | sem ajuste |
+| `WIN@` | no vencimento | proporcional |
+| `WIN@D` | no vencimento | por diferença |
+| `WIN@N` | no vencimento | sem ajuste |
+
+Medido pela API Python (`MetaTrader5`) em 08/12/2026:
+
+- As séries têm **os mesmos negócios** do contrato vigente (1.926.728 no dia, igual a
+  compra + venda + ambos do `WINZ26`).
+- Mas **todos os negócios vêm marcados como compra** (flags iguais para 100% dos ticks).
+  O lado agressor **se perde** nas séries contínuas: delta e CVD calculados nelas são
+  falsos.
+- Barras diárias disponíveis desde 2021-12-09 (cerca de 5 anos); ticks de 2025 não
+  vieram na primeira consulta (pendente).
+
+Consequência: séries contínuas servem para estratégias de **preço e volume** com
+histórico longo (Fase 1). Qualquer coisa que use o agressor (Fase 2) precisa do
+**contrato vigente** de cada período, ou do acervo do coletor.
+
+Obs.: pela API Python as flags aparecem com bits extras (ex.: 1336 = 1024 + 256 + 56).
+O classificador do Cardume testa os bits de compra/venda com `&`, então não é afetado.
