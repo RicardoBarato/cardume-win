@@ -23,7 +23,8 @@ Cada fase só avança quando a anterior estiver validada.
 
 ## Fase 1 — Primeira estratégia (baixa frequência)
 
-- [ ] **Momentum de fim de dia** (r_ROD, Baltussen et al. 2021): sinal ~30 min antes do fechamento, operação na última meia hora, zerado no fechamento; variante com concordância da primeira meia hora
+- [x] **Momentum de fim de dia** (r_ROD, Baltussen et al. 2021), 6 variantes pré-registradas na `WIN@N` 2021–2026: **nenhuma passou**; ROD na janela do futuro chegou perto (+16 pts líquidos/op, positivo nos 5 anos, mas caindo para ~+2 em 2025–2026; Holm 0,086, DSR 0,81) ([resultado](pesquisa/2026-12-resultado-momentum.md))
+- [ ] Acompanhamento à frente da ROD na janela do futuro, com regra fixa e pré-registro próprio (só dados a partir de 2026-12-11)
 - [ ] **Noise area + VWAP** (Zarattini, Aziz & Barbon) como segunda candidata
 - [ ] Regra pré-registrada, teste em `WIN@N` (OHLC 1 min, ~5 anos) e conferência no contrato vigente com ticks reais, DSR contando todas as variantes, PBO
 - [ ] Filtros de regime testados como variáveis: range da 1ª hora vs ATR, dias de payroll/CPI/Copom, WDO

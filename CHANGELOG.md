@@ -25,6 +25,9 @@ formato exigido pelo MT5 (`x.yy`).
 - `cardume-validacao fluxo`: estudo de fluxo do tape conforme o pré-registro, com regra
   do tick, exclusão de rolagem, placebo e execução em paralelo por pregão.
 - Pesquisa: pré-registro e resultado do estudo de fluxo (nenhuma medida passou).
+- `cardume-validacao momentum`: estudo de momentum de fim de dia conforme o
+  pré-registro (6 variantes, Holm, DSR, PBO, resultado por ano). Pré-registro, adendo e
+  resultado em `docs/pesquisa` (nenhuma variante passou).
 
 ### Corrigido
 - P/L aberto calculado pelo bid/ask, e não por `POSITION_PROFIT`: em contrato de bolsa o
