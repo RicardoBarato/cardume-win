@@ -13,6 +13,8 @@ formato exigido pelo MT5 (`x.yy`).
 - `CardumeDiagFlags` registra no log quando não consegue gravar o CSV.
 
 ### Adicionado
+- `cardume-validacao lote`: motor comum de estratégias intradiárias (`lote.py`, pacote
+  `estrategias/`) com WIN e WDO; ROD_F e NAV podem rodar em outro mercado (`--com-rod-nav`).
 - `cardume-validacao log-tester`: lista os dias em que o testador não usou ticks reais;
   `cardume-validacao negocios --excluir-dias` tira esses dias da análise.
 - Exemplo de configuração para rodar o testador pela linha de comando (`config-tester/`).
