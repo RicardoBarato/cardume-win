@@ -20,6 +20,11 @@ formato exigido pelo MT5 (`x.yy`).
   `CARDUME_SPREAD_MAX_TICKS`, o robô não entra, não move stop e não usa o P/L aberto no
   risco do dia.
 - Aviso no log com o resumo do dia quando a perda máxima dispara.
+- Script `CardumeExportarTicks`: exporta o histórico de ticks da corretora, um CSV por
+  pregão, retomável, rodando pela linha de comando.
+- `cardume-validacao fluxo`: estudo de fluxo do tape conforme o pré-registro, com regra
+  do tick, exclusão de rolagem, placebo e execução em paralelo por pregão.
+- Pesquisa: pré-registro e resultado do estudo de fluxo (nenhuma medida passou).
 
 ### Corrigido
 - P/L aberto calculado pelo bid/ask, e não por `POSITION_PROFIT`: em contrato de bolsa o

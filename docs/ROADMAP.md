@@ -33,6 +33,8 @@ Cada fase só avança quando a anterior estiver validada.
 
 *Começa quando o diagnóstico confirmar que as flags sobrevivem no tester.*
 
+- [x] Estudo pré-registrado de delta/CVD/lotes grandes na WIN@N 2026 com lado inferido pela regra do tick: **nenhuma medida passou** ([resultado](pesquisa/2026-12-resultado-fluxo.md))
+- [ ] Novo pré-registro com o agressor real gravado pelo coletor (desde 2026-12-03), com as lições do primeiro estudo
 - [ ] Delta/CVD com regras explícitas (só negócios; flag 0 à parte; 96 indefinido; leilões fora; CVD zerado por sessão)
 - [ ] Footprint, absorção, sweeps, lotes grandes
 - [ ] Cada filtro entra só se melhorar o DSR da Fase 1 fora da amostra
