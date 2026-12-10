@@ -9,6 +9,7 @@ uma fonte equivalente.
 | [2026-12-preregistro-fluxo.md](2026-12-preregistro-fluxo.md) | Pré-registro do estudo de fluxo do tape (Fase 2) e adendo 1 |
 | [2026-12-preregistro-momentum.md](2026-12-preregistro-momentum.md) | Pré-registro do momentum de fim de dia (Fase 1) |
 | [2026-12-preregistro-noise-area.md](2026-12-preregistro-noise-area.md) | Pré-registro da noise area + VWAP (Fase 1, segunda candidata) |
+| [2026-12-preregistro-acompanhamento.md](2026-12-preregistro-acompanhamento.md) | Acompanhamento à frente de ROD_F e NAV: regras congeladas, regras de parada e medição de execução |
 | [2026-12-resultado-noise-area.md](2026-12-resultado-noise-area.md) | Resultado: nenhuma variante passou; NAV (stop no VWAP) chegou perto: acerto 36%, payoff 2,1, +R$ 10,5 mil em 5 anos |
 | [2026-12-resultado-momentum.md](2026-12-resultado-momentum.md) | Resultado: nenhuma variante passou; ROD na janela do futuro chegou perto (+16 pts líquidos, mas caindo) |
 | [2026-12-resultado-fluxo.md](2026-12-resultado-fluxo.md) | Resultado: nenhuma medida de fluxo inferido passou (tabela em `dados/`) |
