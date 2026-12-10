@@ -7,6 +7,7 @@ uma fonte equivalente.
 |---|---|
 | [2026-12-metodos-winfut-mt5.md](2026-12-metodos-winfut-mt5.md) | Relatório consolidado: o que funciona, o que é viável no MT5, roadmap e tabela de viabilidade |
 | [2026-12-preregistro-fluxo.md](2026-12-preregistro-fluxo.md) | Pré-registro do estudo de fluxo do tape (Fase 2) e adendo 1 |
+| [2026-12-preregistro-momentum.md](2026-12-preregistro-momentum.md) | Pré-registro do momentum de fim de dia (Fase 1) |
 | [2026-12-resultado-fluxo.md](2026-12-resultado-fluxo.md) | Resultado: nenhuma medida de fluxo inferido passou (tabela em `dados/`) |
 | [notas/order_flow_mt5_b3.md](notas/order_flow_mt5_b3.md) | Order flow e o que o MT5 entrega na B3 (flags, book, tester) |
 | [notas/players_e_dados_b3.md](notas/players_e_dados_b3.md) | Leitura de grandes players e dados públicos da B3 por tipo de investidor |
