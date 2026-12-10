@@ -255,3 +255,52 @@ def test_regra_do_tick_e_vencimentos():
     assert fluxo.regra_do_tick(np.array([100, 100, 105, 105, 100, 100, 110])).tolist() == [0, 0, 1, 1, -1, -1, 1]
     v = [d.strftime("%Y-%m-%d") for d in fluxo.vencimentos_win(2026)]
     assert v == ["2026-02-18", "2026-04-15", "2026-06-17", "2026-08-12", "2026-10-14", "2026-12-16"]
+
+
+# --- momentum de fim de dia (Fase 1) -------------------------------------------
+
+def _barras_momentum(n_dias: int, efeito: float, semente: int) -> pd.DataFrame:
+    """Passeio aleatorio de 1 min; na ultima meia hora soma efeito x retorno do dia."""
+    rng = np.random.default_rng(semente)
+    dias = pd.bdate_range("2022-01-03", periods=n_dias)
+    partes, preco = [], 120000.0
+    for i, d in enumerate(dias):
+        fim = 18 * 60 + 25 if d.month in (11, 12, 1, 2) else 17 * 60 + 55
+        inicio = 13 * 60 if i == 40 else 9 * 60          # um pregao de Cinzas
+        minutos = np.arange(inicio, fim)
+        passos = rng.normal(0, 15, minutos.size)
+        preco_ant = preco
+        preco += rng.normal(0, 150)                       # overnight
+        caminho = preco + np.cumsum(passos)
+        k = np.searchsorted(minutos, fim - 30)
+        rod = caminho[k - 1] - preco_ant
+        caminho[k:] += efeito * rod * np.arange(1, minutos.size - k + 1) / (minutos.size - k)
+        preco = caminho[-1]
+        t = ((d + pd.to_timedelta(minutos, unit="min")) - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)
+        partes.append(pd.DataFrame({"time": t, "open": caminho, "close": caminho}))
+    df = pd.concat(partes, ignore_index=True)
+    df["t"] = pd.to_datetime(df["time"], unit="s")
+    return df[["t", "open", "close"]]
+
+
+def test_momentum_estrutura_e_exclusoes():
+    from cardume_validacao import momentum
+    tab, excl = momentum.tabela_diaria(_barras_momentum(120, 0.0, 1))
+    assert any("09:10" in e for e in excl)                       # Cinzas
+    assert any("rolagem" in e for e in excl)                     # fev e abr/2022
+    assert {"20220216: vencimento ou rolagem", "20220217: vencimento ou rolagem"} <= set(excl)
+    assert set(tab["t_fim"].dt.strftime("%H:%M")) == {"18:25", "17:55"}
+    assert tab["p_fim_ant"].notna().all()
+
+
+@pytest.mark.parametrize("efeito,deve_passar", [(0.15, True), (0.0, False)])
+def test_momentum_acha_efeito_plantado_e_nao_inventa(efeito, deve_passar):
+    from cardume_validacao import momentum
+    tab, _ = momentum.tabela_diaria(_barras_momentum(1300, efeito, 7))
+    r = momentum.estudo(momentum.operacoes(tab))["resultado"].set_index("variante")
+    if deve_passar:
+        assert bool(r.loc["ROD_F", "passa"])
+        assert r.loc["ROD_F", "bruto"] > 20
+    else:
+        assert not r["passa"].any()
+        assert (r["liquido"] < 0).all()

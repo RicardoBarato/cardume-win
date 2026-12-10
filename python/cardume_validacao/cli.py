@@ -85,6 +85,35 @@ def _cmd_fluxo(a) -> int:
     return 0
 
 
+def _cmd_momentum(a) -> int:
+    from . import momentum
+    tab, excluidos = momentum.tabela_diaria(momentum.ler_barras(a.arquivo))
+    print(f"Pregoes no estudo: {len(tab)} ({tab['dia'].min():%Y%m%d} a {tab['dia'].max():%Y%m%d}); "
+          f"excluidos: {len(excluidos)}")
+    for e in excluidos:
+        print("  excluido", e)
+    ops = momentum.operacoes(tab)
+    r = momentum.estudo(ops, custo=a.custo)
+    pd = __import__("pandas")
+    with pd.option_context("display.width", 250, "display.max_columns", 40):
+        print()
+        print("Regressoes (retorno da janela ~ sinal, HC1):")
+        print(r["regressoes"].to_string(index=False))
+        print()
+        print(r["resultado"].round(4).to_string(index=False))
+    print()
+    print("DSR (dispersao observada):", {k: round(v, 4) if isinstance(v, float) else v for k, v in r["dsr"].items()})
+    print(r["pbo"].resumo())
+    if a.saida:
+        r["resultado"].to_csv(a.saida, sep=";", index=False)
+        r["matriz"].to_csv(a.saida.replace(".csv", "_diario.csv"), sep=";")
+        print(f"Tabelas gravadas em {a.saida}")
+    passa = r["resultado"].loc[r["resultado"]["passa"], "variante"].tolist()
+    print()
+    print("Candidata da Fase 1:", max(passa, key=lambda v: r["resultado"].set_index("variante").loc[v, "dsr"]) if passa else "nenhuma")
+    return 0
+
+
 def _cmd_negocios(a) -> int:
     df = io_mt5.ler_diario_negocios(a.arquivo)
     if a.excluir_dias:
@@ -142,6 +171,12 @@ def main(argv=None) -> int:
     n.add_argument("--slippage", type=float, default=1.0, help="ticks por lado")
     n.add_argument("--excluir-dias", default="", help="AAAA.MM.DD separados por virgula")
     n.set_defaults(f=_cmd_negocios)
+
+    mo = sub.add_parser("momentum", help="Estudo pre-registrado de momentum de fim de dia (Fase 1)")
+    mo.add_argument("--arquivo", required=True, help="CSV de barras de 1 min (time,open,high,low,close,...)")
+    mo.add_argument("--custo", type=float, default=12.5, help="pontos por ida e volta")
+    mo.add_argument("--saida")
+    mo.set_defaults(f=_cmd_momentum)
 
     fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")
     fl.add_argument("--pasta", required=True, help="pasta com ticks_AAAAMMDD.csv")

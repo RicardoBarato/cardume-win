@@ -99,3 +99,24 @@ candidata (noise area + VWAP), com novo pré-registro.
   custo. "Não passou" pode querer dizer "existe, mas não paga".
 - Cerca de 1.200 pregões dão poder para detectar um Sharpe anual de cerca de 1 ou mais (t ≈ Sharpe × √anos);
   efeitos menores podem passar despercebidos.
+
+---
+
+## Adendo 1 — 2026-12-10, antes de qualquer resultado com dados reais
+
+**O que mudou:** a variância dos Sharpe usada no DSR.
+
+**Por quê:** no teste com dados sintéticos (`test_momentum_acha_efeito_plantado_e_nao_inventa`),
+um efeito plantado forte (líquido de +30 pontos por operação, t = 8,8) teve DSR de
+apenas 0,80. O DSR usa a variância dos Sharpe entre as variantes testadas como medida
+de "quanto a sorte espalha os resultados". Com 6 variantes fixadas de antemão, e não
+garimpadas, essa dispersão mede diferenças **reais** entre elas: janela F contra V,
+operar todo dia contra só na concordância, o custo pesando diferente. Isso infla o
+"Sharpe de sorte" até barrar qualquer efeito.
+
+**Nova regra:** variância sob a hipótese nula, 1/(T − 1), com T = número de pregões
+(Bailey & López de Prado, 2014, eq. do PSR com Sharpe verdadeiro zero), e N = 6. A
+versão com a dispersão observada continua na tabela (`dsr_var_observada`), só como
+informação.
+
+**O teste com dados reais ainda não foi rodado.** Nada mais mudou.
