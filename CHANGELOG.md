@@ -9,6 +9,7 @@ formato exigido pelo MT5 (`x.yy`).
 ### Adicionado
 - Comando `gestao`: estudo pré-registrado de stop e alvo medidos pela volatilidade
   (entradas aleatórias contra placebo embaralhado, e entradas da NAV).
+- Comando `varrida`: estudo pré-registrado de varrida de stops em 3 níveis.
 
 ### Alterado
 - O Cardume é só WIN: saiu o suporte ao mini dólar (`--mercado WDO`, `--com-rod-nav`).

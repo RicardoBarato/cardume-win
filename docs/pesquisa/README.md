@@ -18,6 +18,7 @@ uma fonte equivalente.
 | [2026-12-preregistro-gestao.md](2026-12-preregistro-gestao.md) | Pré-registro: stop e alvo medidos pela volatilidade, com entradas aleatórias (contra um placebo sem memória) e com as entradas da NAV |
 | [2026-12-resultado-gestao.md](2026-12-resultado-gestao.md) | Resultado: nenhuma gestão cria vantagem com entrada aleatória; stop curto perde para o custo; NAV com stop largo ou móvel melhorou (5/5 anos), mas não passou no Holm |
 | [2026-12-preregistro-varrida.md](2026-12-preregistro-varrida.md) | Pré-registro: o WIN varre stops mais que o acaso (3 níveis, contra placebo) e dá para ganhar entrando depois da varrida? |
+| [2026-12-resultado-varrida.md](2026-12-resultado-varrida.md) | Resultado: o WIN volta depois de romper extremos recentes mais que o acaso (61-63% contra 55%, 5/5 anos), mas entrar na volta perde |
 | [notas/perfil_horario_win.md](notas/perfil_horario_win.md) | Perfil do WIN por meia hora: atividade, eficiência e continuidade (exploratório) |
 | [notas/repositorios_ea_github.md](notas/repositorios_ea_github.md) | Os 10 repositórios de EA com mais estrelas no GitHub: nenhum tem vantagem validada; o que aproveitar de execução e risco |
 | [notas/order_flow_mt5_b3.md](notas/order_flow_mt5_b3.md) | Order flow e o que o MT5 entrega na B3 (flags, book, tester) |
