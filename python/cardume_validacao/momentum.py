@@ -71,13 +71,13 @@ def fim_sessao(dia: pd.Timestamp, tempos: pd.Series) -> pd.Timestamp:
     return pd.NaT
 
 
-def tabela_diaria(barras: pd.DataFrame, excluir_rolagem: bool = True) -> tuple[pd.DataFrame, list[str]]:
+def tabela_diaria(barras: pd.DataFrame, excluir_rolagem: bool = True, fim_f=None, rolagem_f=None) -> tuple[pd.DataFrame, list[str]]:
     """Uma linha por pregao com os precos do pre-registro e o motivo de exclusao."""
     linhas = []
     for dia, g in barras.groupby(barras["t"].dt.normalize()):
         t = g["t"].to_numpy()
         c = g["close"].to_numpy()
-        t_fim = fim_sessao(dia, g["t"])
+        t_fim = (fim_f or fim_sessao)(dia, g["t"])
         lin = {"dia": dia, "t_fim": t_fim, "inicio_ok": (t[0] - dia.to_datetime64()) <= INICIO_MAX.to_timedelta64()}
         if pd.notna(t_fim):
             lin["p_fim"] = _preco_antes(t, c, t_fim.to_datetime64())
@@ -89,7 +89,7 @@ def tabela_diaria(barras: pd.DataFrame, excluir_rolagem: bool = True) -> tuple[p
     tab = pd.DataFrame(linhas).sort_values("dia").reset_index(drop=True)
     tab["p_fim_ant"] = tab["p_fim"].shift(1)
 
-    rolagem = _dias_de_rolagem(list(tab["dia"])) if excluir_rolagem else set()
+    rolagem = (rolagem_f or _dias_de_rolagem)(list(tab["dia"])) if excluir_rolagem else set()
     precos = ["p_fim", "p_fim_ant", "p_0930"] + [f"p_{a}_{j}" for j in JANELAS for a in ("ini", "fim")]
     motivo = []
     for _, r in tab.iterrows():

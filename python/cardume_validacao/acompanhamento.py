@@ -50,8 +50,8 @@ def baixar_barras(simbolo: str, de: pd.Timestamp, terminal: str | None = None) -
     return df[["t", "open", "high", "low", "close", "tick_volume", "real_volume"]]
 
 
-def operacoes_rod(barras: pd.DataFrame, inicio: pd.Timestamp = INICIO) -> tuple[pd.DataFrame, list]:
-    tab, _ = momentum.tabela_diaria(barras)
+def operacoes_rod(barras: pd.DataFrame, inicio: pd.Timestamp = INICIO, fim=None, rolagem_f=None) -> tuple[pd.DataFrame, list]:
+    tab, _ = momentum.tabela_diaria(barras, fim_f=fim, rolagem_f=rolagem_f)
     ops = momentum.operacoes(tab)
     sel = (tab["dia"] >= inicio).to_numpy()
     tab, ops = tab[sel].reset_index(drop=True), ops[sel].reset_index(drop=True)
@@ -66,8 +66,8 @@ def operacoes_rod(barras: pd.DataFrame, inicio: pd.Timestamp = INICIO) -> tuple[
     return pd.DataFrame(linhas, columns=COLUNAS), list(tab["dia"])
 
 
-def operacoes_nav(barras: pd.DataFrame, inicio: pd.Timestamp = INICIO) -> tuple[pd.DataFrame, list]:
-    dias, _ = noise.preparar(barras)
+def operacoes_nav(barras: pd.DataFrame, inicio: pd.Timestamp = INICIO, fim=None, rolagem_f=None) -> tuple[pd.DataFrame, list]:
+    dias, _ = noise.preparar(barras, fim_f=fim, rolagem_f=rolagem_f)
     dias = [d for d in dias if d["dia"] >= inicio]
     linhas = []
     for d in dias:
