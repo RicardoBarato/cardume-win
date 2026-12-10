@@ -81,3 +81,38 @@ precisa melhorar o DSR fora da amostra.
 - Um único contrato e um único regime de mercado (out–dez/2026).
 - O tester com ticks reais tem ~3% menos negócios que o ao vivo
   ([DIAGNOSTICO.md](../DIAGNOSTICO.md)); aqui usamos o histórico da corretora, não o tester.
+
+---
+
+## Adendo 1 — 2026-12-09, ainda antes de qualquer resultado do estudo
+
+**O que mudou nos dados.** A amostra planejada não existe: a corretora só entrega ticks
+do `WINZ26` a partir de **2026-12-03**. Para out–nov ela devolve zero ticks (pelo
+terminal, pelo Python e pelo testador, que nesses meses gerou ticks a partir das
+barras sem avisar). Os contratos anteriores (WINV26, WINQ26…) não estão disponíveis.
+
+**Nova amostra de estudo.** Ticks da série contínua **`WIN@N`** (troca no vencimento, sem
+ajuste) de **2026-01-02 a 2026-12-08**, exportados com `CardumeExportarTicks`. Excluídos
+também o dia de vencimento de cada contrato e o pregão seguinte (rolagem), pela regra
+"quarta-feira mais próxima do dia 15 dos meses pares".
+
+**Lado agressor inferido.** A série contínua não traz o agressor (todo negócio vem como
+compra) nem bid/ask. O lado passa a ser **inferido pela regra do tick**: compra se o
+preço subiu desde o último preço diferente, venda se caiu. Medido nos três pregões com
+agressor real (WINZ26, 04, 07 e 08/12/2026), antes de qualquer teste do estudo:
+
+| | 04/12 | 07/12 | 08/12 |
+|---|---|---|---|
+| Acerto por negócio | 79,3% | 78,9% | 78,3% |
+| Acerto por volume | 83,1% | 82,8% | 82,2% |
+| Correlação do delta de 5 min, real × inferido | 0,95 | 0,95 | 0,95 |
+
+**Consequência para a leitura.** A regra do tick é feita do próprio movimento do preço.
+Por isso o teste 2 (efeito **além** do retorno da barra) e o teste 3 (placebo) pesam mais:
+uma medida que só passe no teste 1 diz apenas que o preço tem momentum ou reversão, não
+que o fluxo informa algo. O critério de aprovação continua o mesmo.
+
+**Holdout inalterado:** agressor **real** gravado pelo `CardumeColetor` a partir de
+2026-12-10, 40 pregões. Ali a medida aprovada precisa se repetir com o lado verdadeiro.
+
+**Nada mais mudou:** medidas, alvos, testes, custos e critério são os do texto acima.

@@ -199,9 +199,59 @@ def test_dias_sem_ticks_reais(tmp_path):
         "XX\t0\t20:50\tWINZ26 : 2026.12.03 23:59 - no real ticks within a day",
         "XX\t0\t20:50\tWINZ26 : 2026.12.04 23:59 - all the real ticks discarded within a day",
         "XX\t0\t20:50\tWINZ26 : 2026.12.04 23:59 - 1774239 tick prices mismatch for 562 minute bars",
+        "XX\t0\t20:50\tWINZ26 : real ticks begin from 2026.12.03 00:00:00",
+        "XX\t0\t20:50\tWINZ26,M5: testing of Experts\\Cardume\\Cardume.ex5 from 2026.11.30 00:00 to 2026.12.08 00:00 started",
     ]
     log.write_bytes("\r\n".join(linhas).encode("utf-16"))
+    gerado = "antes do inicio dos ticks reais (gerados das barras)"
     assert io_mt5.dias_sem_ticks_reais(log) == {
+        "2026.11.30": gerado,
+        "2026.12.01": gerado,
+        "2026.12.02": gerado,
         "2026.12.03": "sem ticks reais",
         "2026.12.04": "ticks reais descartados",
     }
+
+
+def _dia_sintetico(pasta, dia, rng, forca):
+    """Pregao sintetico: o delta de cada barra empurra o preco da barra seguinte."""
+    import pandas as pd
+    inicio = pd.Timestamp(f"{dia[:4]}-{dia[4:6]}-{dia[6:]} 09:00")
+    preco, linhas, empurrao = 120000.0, [], 0.0
+    for b in range(110):                       # 110 barras de 5 min
+        delta = rng.uniform(-1, 1)
+        preco += empurrao + rng.normal(0, 20)
+        for k in range(60):
+            lado = 1 if rng.random() < (1 + delta) / 2 else -1
+            t = inicio + pd.Timedelta(minutes=5 * b, seconds=5 * k)
+            vol = float(rng.choice([1, 1, 2, 5, 50]))
+            linhas.append(f"{int(t.value // 10**6)};0;0;{round(preco / 5) * 5:.0f};{vol:.2f};{56 if lado > 0 else 88}")
+        empurrao = forca * delta
+    (pasta / f"ticks_{dia}.csv").write_text("time_msc;bid;ask;last;volume;flags\n" + "\n".join(linhas))
+
+
+def test_fluxo_acha_sinal_plantado_e_nao_inventa(tmp_path):
+    import numpy as np
+    from cardume_validacao import fluxo
+    dias = [f"202610{d:02d}" for d in range(1, 21)]
+    for forca, nome in ((60.0, "com"), (0.0, "sem")):
+        pasta = tmp_path / nome
+        pasta.mkdir()
+        rng = np.random.default_rng(1)
+        for d in dias:
+            _dia_sintetico(pasta, d, rng, forca)
+        prep, _ = fluxo.preparar(sorted(pasta.glob("ticks_*.csv")), inicio="20261006", min_negocios=100)
+        assert len(prep) == 15
+        res = fluxo.estudo(prep, n_placebo=20).set_index(["medida", "alvo"])
+        if forca:
+            assert res.loc[("F1", "R1"), "rho"] > 0.2 and res.loc[("F1", "R1"), "p_holm"] < 0.05
+        else:
+            assert (res["p_holm"] > 0.05).all()
+
+
+def test_regra_do_tick_e_vencimentos():
+    import numpy as np
+    from cardume_validacao import fluxo
+    assert fluxo.regra_do_tick(np.array([100, 100, 105, 105, 100, 100, 110])).tolist() == [0, 0, 1, 1, -1, -1, 1]
+    v = [d.strftime("%Y-%m-%d") for d in fluxo.vencimentos_win(2026)]
+    assert v == ["2026-02-18", "2026-04-15", "2026-06-17", "2026-08-12", "2026-10-14", "2026-12-16"]

@@ -12,6 +12,7 @@ codificacao ANSI (cp1252).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -115,9 +116,25 @@ def dias_sem_ticks_reais(arquivo_log: str | Path) -> dict[str, str]:
         linhas = texto.decode("utf-16").splitlines()
     except UnicodeError:
         linhas = texto.decode("cp1252", errors="replace").splitlines()
-    # so a ultima rodada: a partir da ultima linha "generating based on real ticks"
-    inicio = max((i for i, l in enumerate(linhas) if "generating based on real ticks" in l), default=0)
+    # So a ultima rodada: a partir da ultima linha "...generating" (uma por teste).
+    rodadas = [i for i, l in enumerate(linhas) if "generating" in l and "blocks set" not in l]
+    inicio = max(rodadas, default=0)
     dias: dict[str, str] = {}
+    if linhas and "generating" in linhas[inicio] and "based on real ticks" not in linhas[inicio]:
+        return {"todos": "o ultimo teste nao usou o modelo de ticks reais"}
+    # "real ticks begin from AAAA.MM.DD": antes disso o testador gerou os ticks a
+    # partir das barras de 1 minuto, sem aviso por dia.
+    inicio_teste = comeco_reais = None
+    for l in linhas[inicio:]:
+        m = re.search(r"testing of .* from (\d{4}\.\d{2}\.\d{2})", l)
+        if m:
+            inicio_teste = m.group(1)
+        m = re.search(r"real ticks begin from (\d{4}\.\d{2}\.\d{2})", l)
+        if m:
+            comeco_reais = m.group(1)
+    if inicio_teste and comeco_reais and comeco_reais > inicio_teste:
+        for d in pd.bdate_range(inicio_teste.replace(".", "-"), comeco_reais.replace(".", "-"), inclusive="left"):
+            dias[d.strftime("%Y.%m.%d")] = "antes do inicio dos ticks reais (gerados das barras)"
     for l in linhas[inicio:]:
         for chave, motivo in _AVISOS_TICKS.items():
             if chave in l:

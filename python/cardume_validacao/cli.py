@@ -55,6 +55,36 @@ def _cmd_log_tester(a) -> int:
     return 1
 
 
+def _cmd_fluxo(a) -> int:
+    from pathlib import Path
+
+    import pandas as pd
+
+    from . import fluxo
+    arquivos = sorted(Path(a.pasta).glob("ticks_*.csv"))
+    dias, excluidos = fluxo.preparar(arquivos, a.inicio, a.fim, inferir_lado=a.regra_do_tick,
+                                     excluir_rolagem=a.excluir_rolagem)
+    if a.regra_do_tick:
+        print("Lado agressor INFERIDO pela regra do tick (serie sem agressor).")
+    print(f"Pregoes no estudo: {len(dias)} ({dias[0].dia} a {dias[-1].dia})" if dias else "Nenhum pregao valido.")
+    for e in excluidos:
+        print("  excluido", e)
+    if len(dias) < 6:
+        return 1
+    res = fluxo.estudo(dias, n_placebo=a.placebo)
+    pd.set_option("display.width", 200)
+    pd.set_option("display.max_columns", 30)
+    print()
+    print(res.round(4).to_string(index=False))
+    if a.saida:
+        res.to_csv(a.saida, sep=";", index=False)
+        print()
+        print("Tabela gravada em", a.saida)
+    print()
+    print("Passam para o holdout:", ", ".join(f"{r.medida}/{r.alvo}" for r in res[res.passa].itertuples()) or "nenhuma")
+    return 0
+
+
 def _cmd_negocios(a) -> int:
     df = io_mt5.ler_diario_negocios(a.arquivo)
     if a.excluir_dias:
@@ -112,6 +142,16 @@ def main(argv=None) -> int:
     n.add_argument("--slippage", type=float, default=1.0, help="ticks por lado")
     n.add_argument("--excluir-dias", default="", help="AAAA.MM.DD separados por virgula")
     n.set_defaults(f=_cmd_negocios)
+
+    fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")
+    fl.add_argument("--pasta", required=True, help="pasta com ticks_AAAAMMDD.csv")
+    fl.add_argument("--inicio", default="00000000", help="AAAAMMDD")
+    fl.add_argument("--fim", default="99999999", help="AAAAMMDD")
+    fl.add_argument("--placebo", type=int, default=1000)
+    fl.add_argument("--saida", help="grava a tabela em CSV")
+    fl.add_argument("--regra-do-tick", action="store_true", help="inferir o agressor pela regra do tick")
+    fl.add_argument("--excluir-rolagem", action="store_true", help="tirar vencimentos do WIN e o pregao seguinte")
+    fl.set_defaults(f=_cmd_fluxo)
 
     lt = sub.add_parser("log-tester", help="Dias em que o testador nao usou ticks reais")
     lt.add_argument("--arquivo", required=True, help="log do agente (Tester/Agent-*/logs/AAAAMMDD.log)")

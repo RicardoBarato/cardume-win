@@ -91,12 +91,35 @@ bool JaExportado(const string sim, const datetime dia)
   }
 
 //+------------------------------------------------------------------+
-void OnStart(void)
+// Rodando pela linha de comando, o script pode comecar antes de o
+// terminal conectar na corretora: espera ate 2 minutos.
+bool EsperarConexao(const string sim)
+  {
+   for(int i = 0; i < 240 && !IsStopped(); i++)
+     {
+      bool conectado = (bool)TerminalInfoInteger(TERMINAL_CONNECTED);
+      // SymbolSelect pode falhar (erro 4306) com a Observacao do Mercado cheia;
+      // basta o simbolo ja estar nela.
+      bool selecionado = (bool)SymbolInfoInteger(sim, SYMBOL_SELECT) || SymbolSelect(sim, true);
+      double ponto = SymbolInfoDouble(sim, SYMBOL_POINT);
+      if(conectado && selecionado && ponto > 0)
+         return true;
+      if(i % 20 == 0)
+         CLog::Info(StringFormat("Esperando a corretora: conectado=%d simbolo=%d ponto=%g erro=%d",
+                                 conectado, selecionado, ponto, GetLastError()));
+      Sleep(500);
+     }
+   CLog::Info(StringFormat("Desisti: IsStopped=%d", IsStopped()));
+   return false;
+  }
+
+//+------------------------------------------------------------------+
+void Exportar(void)
   {
    string sim = (InpSimbolo == "") ? _Symbol : InpSimbolo;
-   if(!SymbolSelect(sim, true))
+   if(!EsperarConexao(sim))
      {
-      CLog::Erro("Simbolo nao encontrado: " + sim);
+      CLog::Erro("Sem conexao com a corretora ou simbolo nao encontrado: " + sim);
       return;
      }
    int dig = (int)SymbolInfoInteger(sim, SYMBOL_DIGITS);
@@ -148,6 +171,13 @@ void OnStart(void)
      }
    CLog::Info(StringFormat("Fim: %d dia(s) gravados (%I64d ticks), %d sem ticks, %d ja existiam, %d falha(s).",
                            dias, total, vazios, pulados, falhas));
+  }
+//+------------------------------------------------------------------+
+
+//+------------------------------------------------------------------+
+void OnStart(void)
+  {
+   Exportar();
    if(InpFecharTerminal)
       TerminalClose(0);
   }
