@@ -7,6 +7,7 @@ formato exigido pelo MT5 (`x.yy`).
 ## [Não lançado]
 
 ### Alterado
+- O Cardume é só WIN: saiu o suporte ao mini dólar (`--mercado WDO`, `--com-rod-nav`).
 - Os EAs gravam em `MQL5\Files\Cardume` da pasta de dados do terminal, não mais em
   `Common\Files`: os arquivos seguem o terminal (inclusive no modo portátil, fora do C:).
   No tester, ficam na pasta do agente. Constante `CARDUME_ARQ_COMUM` em `Defs.mqh`.
@@ -14,7 +15,7 @@ formato exigido pelo MT5 (`x.yy`).
 
 ### Adicionado
 - `cardume-validacao lote`: motor comum de estratégias intradiárias (`lote.py`, pacote
-  `estrategias/`) com WIN e WDO; ROD_F e NAV podem rodar em outro mercado (`--com-rod-nav`).
+  `estrategias/`), só para o WIN.
 - `cardume-validacao log-tester`: lista os dias em que o testador não usou ticks reais;
   `cardume-validacao negocios --excluir-dias` tira esses dias da análise.
 - Exemplo de configuração para rodar o testador pela linha de comando (`config-tester/`).

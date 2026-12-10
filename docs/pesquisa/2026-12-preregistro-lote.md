@@ -116,3 +116,11 @@ Fixado olhando só os horários das barras do `WDO@N`, sem calcular nenhum resul
   NY etc.) ficam iguais aos do WIN. As 09:00 do WDO são a abertura do pregão, como no WIN.
 - **ROD_F e NAV** rodam com as regras dos pré-registros originais, trocando só o fim do
   pregão e o vencimento pelos do WDO.
+
+## Adendo 3 — 2026-12-10, depois do resultado: o dólar sai do projeto
+
+O Cardume é só WIN. Por decisão do mantenedor, o mini dólar não é operado e deixa de ser
+usado também como mercado de confirmação: o código do WDO (`--mercado WDO`, `--com-rod-nav`)
+foi removido. O resultado já obtido continua publicado em
+[2026-12-resultado-lote.md](2026-12-resultado-lote.md). Estudos futuros confirmam no próprio
+WIN, com dados que ainda não existiam quando a regra foi registrada (acompanhamento à frente).

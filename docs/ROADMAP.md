@@ -24,12 +24,12 @@ Cada fase só avança quando a anterior estiver validada.
 ## Fase 1 — Primeira estratégia (baixa frequência)
 
 - [x] **Momentum de fim de dia** (r_ROD, Baltussen et al. 2021), 6 variantes pré-registradas na `WIN@N` 2021–2026: **nenhuma passou**; ROD na janela do futuro chegou perto (+16 pts líquidos/op, positivo nos 5 anos, mas caindo para ~+2 em 2025–2026; Holm 0,086, DSR 0,81) ([resultado](pesquisa/2026-12-resultado-momentum.md))
-- [x] **Lote de 12 estratégias** (rompimentos da abertura, de NY e do dia anterior, gaps, VWAP, RSI2, 9.1, NAV sem almoço), triagem no WIN e confirmação no WDO: **nenhuma sobreviveu**. ROMPE_ANT e NAV_SEM_ALMOCO passaram na triagem, mas o bruto no WDO foi ~0; ROD_F e NAV também não se repetiram no WDO ([resultado](pesquisa/2026-12-resultado-lote.md))
+- [x] **Lote de 12 estratégias** (rompimentos da abertura, de NY e do dia anterior, gaps, VWAP, RSI2, 9.1, NAV sem almoço), triagem no WIN e confirmação fora dela: **nenhuma sobreviveu**. ROMPE_ANT e NAV_SEM_ALMOCO passaram na triagem, mas não se confirmaram ([resultado](pesquisa/2026-12-resultado-lote.md))
 - [ ] **Acompanhamento à frente de ROD_F e NAV** desde 2026-12-11 ([pré-registro](pesquisa/2026-12-preregistro-acompanhamento.md)); marcos de parada em 60, 120 e 250 pregões; `cardume-validacao acompanhamento --baixar ...`
 - [ ] Plugins ROD_F e NAV no EA, com saída de fim de dia no leilão de fechamento, reproduzindo no testador as operações do Python
 - [x] **Noise area + VWAP** (Zarattini, Aziz & Barbon), 2 variantes pré-registradas: **nenhuma passou**; a do artigo (stop no VWAP) chegou perto: +37 pts líquidos/op, acerto 36%, payoff 2,1, 4 de 5 anos positivos, Holm 0,068, DSR 0,65 ([resultado](pesquisa/2026-12-resultado-noise-area.md))
 - [ ] Regra pré-registrada, teste em `WIN@N` (OHLC 1 min, ~5 anos) e conferência no contrato vigente com ticks reais, DSR contando todas as variantes, PBO
-- [ ] Filtros de regime testados como variáveis: range da 1ª hora vs ATR, dias de payroll/CPI/Copom, WDO
+- [ ] Filtros de regime testados como variáveis: range da 1ª hora vs ATR, dias de payroll/CPI/Copom
 - [ ] Incubação de 1–3 meses em demo ou com 1 contrato
 
 ## Fase 2 — Fluxo do tape como filtro

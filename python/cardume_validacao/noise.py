@@ -31,14 +31,14 @@ def _grade(dia: pd.Timestamp, t_fim: pd.Timestamp) -> list[pd.Timestamp]:
     return out
 
 
-def preparar(barras: pd.DataFrame, excluir_rolagem: bool = True, fim_f=None, rolagem_f=None) -> tuple[list[dict], list[str]]:
+def preparar(barras: pd.DataFrame, excluir_rolagem: bool = True) -> tuple[list[dict], list[str]]:
     """Um dicionario por pregao valido com precos, VWAP, faixas e horarios de decisao."""
     vol_col = "real_volume" if "real_volume" in barras else None
     brutos = []
     for dia, g in barras.groupby(barras["t"].dt.normalize()):
         t = g["t"].to_numpy()
         c = g["close"].to_numpy()
-        t_fim = (fim_f or fim_sessao)(dia, g["t"])
+        t_fim = fim_sessao(dia, g["t"])
         reg = {"dia": dia, "t_fim": t_fim, "inicio_ok": (t[0] - dia.to_datetime64()) <= INICIO_MAX.to_timedelta64(),
                "abertura": float(g["open"].iloc[0])}
         if pd.notna(t_fim):
@@ -63,7 +63,7 @@ def preparar(barras: pd.DataFrame, excluir_rolagem: bool = True, fim_f=None, rol
             reg["vwap"] = np.array(vw)
         brutos.append(reg)
 
-    rolagem = (rolagem_f or _dias_de_rolagem)([r["dia"] for r in brutos]) if excluir_rolagem else set()
+    rolagem = _dias_de_rolagem([r["dia"] for r in brutos]) if excluir_rolagem else set()
     dias, excluidos, historico, f_ant = [], [], [], np.nan
     for r in brutos:
         motivo = ""

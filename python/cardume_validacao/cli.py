@@ -233,7 +233,7 @@ def _cmd_lote(a) -> int:
     from . import estrategias, lote  # noqa: F401  (registra as estrategias)
     from .momentum import ler_barras
 
-    mercado = lote.MERCADOS[a.mercado]
+    mercado = lote.WIN
     barras = ler_barras(a.arquivo)
     if a.ate:
         barras = barras[barras["t"] < pd.Timestamp(a.ate)]
@@ -245,13 +245,7 @@ def _cmd_lote(a) -> int:
     proprios = {}
     if nomes is None or "NAV_SEM_ALMOCO" in nomes:
         from .estrategias.indicadores import nav_sem_almoco
-        ops["NAV_SEM_ALMOCO"], proprios["NAV_SEM_ALMOCO"] = nav_sem_almoco(barras, mercado.fim_sessao, mercado.rolagem)
-    if a.com_rod_nav:
-        from . import acompanhamento as acp
-        for nome, f in (("ROD_F", acp.operacoes_rod), ("NAV", acp.operacoes_nav)):
-            o, dd = f(barras, pd.Timestamp("2000-01-01"), mercado.fim_sessao, mercado.rolagem)
-            o["motivo"] = np.where(o["saida_leilao"], "fim do dia", "horario")
-            ops[nome], proprios[nome] = o, dd
+        ops["NAV_SEM_ALMOCO"], proprios["NAV_SEM_ALMOCO"] = nav_sem_almoco(barras)
     res = lote.avaliar(ops, dias, mercado, a.n_testes, proprios)
     for r in res.itertuples():
         print(f"\n{r.estrategia}: {r.n_ops} operacoes; bruto {r.bruto_op:+.1f} liquido {r.liquido_op:+.1f} pts/op; "
@@ -308,12 +302,10 @@ def main(argv=None) -> int:
 
     lo = sub.add_parser("lote", help="Estudo em lote de estrategias (pre-registrado)")
     lo.add_argument("--arquivo", required=True, help="CSV de barras de 1 min")
-    lo.add_argument("--mercado", default="WIN", choices=["WIN", "WDO"])
     lo.add_argument("--estrategias", help="nomes separados por virgula (padrao: todas)")
     lo.add_argument("--n-testes", type=int, default=20, help="N do DSR")
     lo.add_argument("--ate", help="usar barras antes desta data (AAAA-MM-DD)")
     lo.add_argument("--saida", help="pasta para gravar resumo e operacoes")
-    lo.add_argument("--com-rod-nav", action="store_true", help="inclui ROD_F e NAV (etapa 2)")
     lo.set_defaults(f=_cmd_lote)
 
     fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")

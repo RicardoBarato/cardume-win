@@ -191,8 +191,8 @@ def operacoes_nav(dias: list[dict], simulador) -> pd.DataFrame:
     return pd.DataFrame(linhas, columns=["dia", "dir", "h_ent", "ent", "h_sai", "sai", "motivo", "saida_leilao"])
 
 
-def nav_sem_almoco(barras: pd.DataFrame, fim=None, rolagem_f=None) -> tuple[pd.DataFrame, list]:
+def nav_sem_almoco(barras: pd.DataFrame) -> tuple[pd.DataFrame, list]:
     """E12: operacoes da NAV sem entradas das 12:30 as 15:00 e os pregoes validos
     (os mesmos da NAV: noise.preparar, com os 14 primeiros so para a faixa)."""
-    dias, _ = noise.preparar(barras, fim_f=fim, rolagem_f=rolagem_f)
+    dias, _ = noise.preparar(barras)
     return operacoes_nav(dias, simular_nav_sem_almoco), [d["dia"] for d in dias]

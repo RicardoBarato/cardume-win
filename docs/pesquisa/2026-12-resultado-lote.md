@@ -6,6 +6,11 @@ adendos 1 e 2, todos publicados antes de qualquer resultado. Dados: `WIN@N` e `W
 [dados/lote_triagem_WIN.csv](dados/lote_triagem_WIN.csv) e
 [dados/lote_confirmacao_WDO.csv](dados/lote_confirmacao_WDO.csv).*
 
+> **Decisão de 2026-12-10:** o Cardume é só WIN. O mini dólar não é operado e deixa de
+> ser usado também como teste; o código dele saiu do projeto. A etapa 2 abaixo fica só
+> como registro do que foi feito. As próximas confirmações usam os dados novos do próprio
+> WIN, que chegam dia a dia pelo acompanhamento.
+
 ## Resumo
 
 **Nenhuma estratégia sobreviveu às duas etapas.** Duas passaram na triagem do WIN
@@ -86,10 +91,8 @@ de 60 pontos por dia. Uma simplificação, igual nos dois mercados: os stops em 
    parada delas são as do WIN. Mas agora há uma evidência a mais contra elas: a mesma regra
    não funcionou num mercado parecido. A expectativa realista para as duas ficou menor.
 3. **Pergunta em aberto:** o "WIN segue tendência" é uma característica estável do índice ou
-   um acaso de 2022 a 2026? O dólar não serve para responder, porque é outro tipo de mercado.
-   O teste natural seria um **índice de outro país**: a literatura acadêmica acha momentum
-   intradiário no S&P 500. Isso precisaria de um pré-registro novo, com dados de fora da
-   corretora, porque o mini S&P da Clear tem histórico curto.
+   um acaso de 2022 a 2026? Quem responde são os dados novos do próprio WIN, juntados dia a
+   dia no acompanhamento.
 4. **Lição de método:** com 20 testes nos mesmos dados, duas regras passarem num critério
-   frouxo é o que se espera do acaso. Exigir a confirmação num segundo mercado foi o que
+   frouxo é o que se espera do acaso. Exigir uma confirmação fora da triagem foi o que
    evitou acompanhar à frente duas regras que provavelmente não têm vantagem.
