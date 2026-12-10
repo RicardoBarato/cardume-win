@@ -16,6 +16,7 @@ uma fonte equivalente.
 | [2026-12-resultado-lote.md](2026-12-resultado-lote.md) | Resultado do lote: nenhuma das 12 sobreviveu; tendência ganha no WIN, mas não se confirmou |
 | [2026-12-preregistro-lote.md](2026-12-preregistro-lote.md) | Pré-registro do lote de 12 estratégias: triagem no WIN (o dólar saiu do projeto no adendo 3) |
 | [2026-12-preregistro-gestao.md](2026-12-preregistro-gestao.md) | Pré-registro: stop e alvo medidos pela volatilidade, com entradas aleatórias (contra um placebo sem memória) e com as entradas da NAV |
+| [2026-12-resultado-gestao.md](2026-12-resultado-gestao.md) | Resultado: nenhuma gestão cria vantagem com entrada aleatória; stop curto perde para o custo; NAV com stop largo ou móvel melhorou (5/5 anos), mas não passou no Holm |
 | [notas/perfil_horario_win.md](notas/perfil_horario_win.md) | Perfil do WIN por meia hora: atividade, eficiência e continuidade (exploratório) |
 | [notas/repositorios_ea_github.md](notas/repositorios_ea_github.md) | Os 10 repositórios de EA com mais estrelas no GitHub: nenhum tem vantagem validada; o que aproveitar de execução e risco |
 | [notas/order_flow_mt5_b3.md](notas/order_flow_mt5_b3.md) | Order flow e o que o MT5 entrega na B3 (flags, book, tester) |
