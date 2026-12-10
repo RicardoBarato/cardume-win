@@ -34,12 +34,18 @@ cardume-validacao negocios --arquivo negocios_WINZ26_26120900_tester.csv --exclu
 |---|---|
 | Contratos vencidos (WINV26, WINQ26…) | **não**: só o vigente e os futuros |
 | Barras do contrato vigente | desde a listagem (WINZ26: 2026-05-12) |
-| Ticks reais com agressor | só os meses recentes do contrato vigente |
+| Ticks reais com agressor | só do contrato vigente, e só a partir de **2026-12-03** (cerca de uma semana) |
+| Ticks das séries contínuas | desde **2026-01-02**: só preço e tamanho; sem bid/ask e sem agressor |
 | Séries contínuas `WIN$`, `WIN@` (e `N`, `D`) | barras de 1 min desde **2021-12-09** (~5 anos), sem agressor |
 
 Consequência: estratégias de **preço e volume** (Fase 1) podem ser testadas em `WIN$N` ou
 `WIN@N` com "OHLC de 1 minuto", cerca de 5 anos. Estratégias de **fluxo** (Fase 2) só têm
-os ticks recentes e o acervo do [coletor](COLETOR.md).
+o agressor real da última semana e o acervo do [coletor](COLETOR.md); para 2026 dá para
+inferir o agressor pela regra do tick nas séries contínuas
+([pré-registro, adendo 1](pesquisa/2026-12-preregistro-fluxo.md)).
+
+O testador **não avisa na tela** quando os ticks reais só começam no meio do período:
+antes disso ele gera ticks das barras. `cardume-validacao log-tester` mostra esses dias.
 
 ### Armadilha: ticks sintéticos no testador
 

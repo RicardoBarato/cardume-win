@@ -117,13 +117,21 @@ def medidas(bar: pd.DataFrame) -> pd.DataFrame:
 
 # --------------------------------------------------------------------------- testes
 
+def _spearman(x, y) -> float:
+    """Spearman com as regras do estudo: >= 20 pares validos e mais de 2 valores de x."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    ok = np.isfinite(x) & np.isfinite(y)
+    if ok.sum() < 20 or np.unique(x[ok]).size <= 2:
+        return np.nan
+    rx, ry = stats.rankdata(x[ok]), stats.rankdata(y[ok])
+    if rx.std() == 0 or ry.std() == 0:
+        return np.nan
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
 def _corr_por_dia(tab: pd.DataFrame, x: str, y: str) -> np.ndarray:
-    r = []
-    for _, g in tab.groupby("dia"):
-        g = g[[x, y]].dropna()
-        if len(g) >= 20 and g[x].nunique() > 2:
-            r.append(stats.spearmanr(g[x], g[y]).statistic)
-    return np.asarray(r)
+    r = np.array([_spearman(g[x], g[y]) for _, g in tab.groupby("dia")])
+    return r[np.isfinite(r)]
 
 
 def teste_correlacao(tab: pd.DataFrame, x: str, y: str) -> tuple[float, float, int]:
@@ -182,27 +190,76 @@ def regra_extremos(tab: pd.DataFrame, x: str, y: str, dias_treino) -> dict:
 @dataclass
 class DiaPreparado:
     dia: str
-    neg: pd.DataFrame
+    arquivo: Path
     limiar: float
+    inferir_lado: bool
     tab: pd.DataFrame = field(default=None)
+
+
+def _ler(arquivo: Path, inferir_lado: bool) -> pd.DataFrame:
+    neg = negocios_do_dia(arquivo)
+    if inferir_lado and len(neg):
+        neg["lado"] = regra_do_tick(neg["preco"].to_numpy())
+    return neg
+
+
+def _mapa(func, itens: list, processos: int | None):
+    """map em paralelo (um pregao por tarefa). processos=1 roda no proprio processo."""
+    if processos == 1 or len(itens) < 2:
+        return [func(i) for i in itens]
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(max_workers=processos) as ex:
+        return list(ex.map(func, itens, chunksize=1))
+
+
+def _processos_padrao() -> int:
+    import os
+    return max(1, min(32, (os.cpu_count() or 2) - 2))
+
+
+def _resumo_dia(args):
+    arquivo, inferir_lado = args
+    neg = _ler(arquivo, inferir_lado)
+    vol = neg["volume"].to_numpy().astype(np.int64)
+    hist = np.bincount(vol) if len(vol) else np.zeros(1, np.int64)
+    frac = float((neg["lado"] != 0).mean()) if len(neg) else 0.0
+    return len(neg), frac, hist
+
+
+def _percentil_hist(hist: np.ndarray, q: float) -> float:
+    """np.percentile (interpolacao linear) de dados inteiros dados como histograma."""
+    acum = np.cumsum(hist)
+    n = int(acum[-1])
+    pos = q / 100.0 * (n - 1)
+    lo, hi = int(np.floor(pos)), int(np.ceil(pos))
+    v_lo = int(np.searchsorted(acum, lo + 1))
+    v_hi = int(np.searchsorted(acum, hi + 1))
+    return float(v_lo + (v_hi - v_lo) * (pos - lo))
+
+
+def _medidas_dia(args):
+    arquivo, inferir_lado, limiar, dia = args
+    return medidas(barras(_ler(arquivo, inferir_lado), limiar)).assign(dia=dia)
 
 
 def preparar(arquivos: list[Path], inicio: str = "00000000", fim: str = "99999999",
              min_negocios: int = 1000, inferir_lado: bool = False,
-             excluir_rolagem: bool = False) -> tuple[list[DiaPreparado], list[str]]:
+             excluir_rolagem: bool = False, processos: int | None = None) -> tuple[list[DiaPreparado], list[str]]:
     """Le os dias, aplica as exclusoes do pre-registro e calcula as medidas.
 
     Dias antes de `inicio` (AAAAMMDD) so servem para o percentil de lote grande
     (5 pregoes anteriores, sem olhar o futuro). Dias com menos de `min_negocios`
-    contam como "sem ticks reais".
+    contam como "sem ticks reais". Os pregoes sao lidos em paralelo.
     """
-    dias, excluidos, historico_vol = [], [], []
+    processos = processos or _processos_padrao()
+    excluidos = []
     rolagem = set()
     if excluir_rolagem:
         for ano in range(2015, 2031):
             for v in vencimentos_win(ano):
                 rolagem.add(v.strftime("%Y%m%d"))
                 rolagem.add((v + pd.offsets.BDay(1)).strftime("%Y%m%d"))
+    candidatos = []
     for arq in sorted(arquivos):
         dia = arq.stem.split("_")[-1]
         if dia > fim:
@@ -210,45 +267,80 @@ def preparar(arquivos: list[Path], inicio: str = "00000000", fim: str = "9999999
         if dia in rolagem:
             excluidos.append(f"{dia}: vencimento ou rolagem")
             continue
-        neg = negocios_do_dia(arq)
-        if inferir_lado and len(neg):
-            neg["lado"] = regra_do_tick(neg["preco"].to_numpy())
-        if len(neg) < min_negocios:
-            excluidos.append(f"{dia}: sem ticks reais ({len(neg)} negocios)")
+        candidatos.append((dia, arq))
+
+    resumos = _mapa(_resumo_dia, [(arq, inferir_lado) for _, arq in candidatos], processos)
+    historico, tarefas = [], []
+    for (dia, arq), (n, frac, hist) in zip(candidatos, resumos):
+        if n < min_negocios:
+            excluidos.append(f"{dia}: sem ticks reais ({n} negocios)")
             continue
-        if (neg["lado"] != 0).mean() < MIN_FRACAO_COM_LADO:
+        if frac < MIN_FRACAO_COM_LADO:
             excluidos.append(f"{dia}: menos de {MIN_FRACAO_COM_LADO:.0%} dos negocios com lado")
             continue
-        anteriores = historico_vol[-DIAS_PERCENTIL:]
-        historico_vol.append(neg["volume"].to_numpy())
+        anteriores = historico[-DIAS_PERCENTIL:]
+        historico.append(hist)
         if dia < inicio:
             continue
         if len(anteriores) < DIAS_PERCENTIL:
             excluidos.append(f"{dia}: menos de {DIAS_PERCENTIL} pregoes anteriores para o percentil")
             continue
-        limiar = float(np.percentile(np.concatenate(anteriores), PERCENTIL_GRANDE))
-        p = DiaPreparado(dia, neg, limiar)
-        p.tab = medidas(barras(neg, limiar)).assign(dia=dia)
-        dias.append(p)
-    return dias, excluidos
+        tam = max(len(h) for h in anteriores)
+        soma = np.sum([np.pad(h, (0, tam - len(h))) for h in anteriores], axis=0)
+        tarefas.append(DiaPreparado(dia, arq, _percentil_hist(soma, PERCENTIL_GRANDE), inferir_lado))
+
+    tabs = _mapa(_medidas_dia, [(d.arquivo, d.inferir_lado, d.limiar, d.dia) for d in tarefas], processos)
+    for d, t in zip(tarefas, tabs):
+        d.tab = t
+    return tarefas, excluidos
 
 
-def placebo(dias: list[DiaPreparado], n: int = 1000, semente: int = 7) -> dict:
-    """Teste 3: embaralha o lado agressor dentro de cada pregao e refaz o teste 1."""
+PARES = [(x, f"R{h}") for x in MEDIDAS for h in HORIZONTES]
+
+
+def _placebo_dia(args):
+    """n embaralhamentos do lado agressor num pregao; devolve matriz n x len(PARES)."""
+    arquivo, inferir_lado, limiar, n, semente = args
+    neg = _ler(arquivo, inferir_lado)
+    base = barras(neg, limiar)
+    codigos = np.searchsorted(base.index.values, neg["tempo"].dt.floor(BARRA).values)
+    nb = len(base)
+    vol = neg["volume"].to_numpy()
+    grande = vol >= limiar
+    lado0 = neg["lado"].to_numpy()
     rng = np.random.default_rng(semente)
-    dist = {(x, f"R{h}"): [] for x in MEDIDAS for h in HORIZONTES}
-    for _ in range(n):
-        partes = []
-        for d in dias:
-            lado = rng.permutation(d.neg["lado"].to_numpy())
-            partes.append(medidas(barras(d.neg, d.limiar, lado)).assign(dia=d.dia))
-        tab = pd.concat(partes)
-        for (x, y) in dist:
-            dist[(x, y)].append(teste_correlacao(tab, x, y)[0])
-    return {k: np.asarray(v) for k, v in dist.items()}
+    out = np.full((n, len(PARES)), np.nan)
+    bar = base.copy()
+    for i in range(n):
+        lado = rng.permutation(lado0)
+        c, v = lado > 0, lado < 0
+        bar["compra"] = np.bincount(codigos, weights=vol * c, minlength=nb)
+        bar["venda"] = np.bincount(codigos, weights=vol * v, minlength=nb)
+        bar["g_compra"] = np.bincount(codigos, weights=vol * (c & grande), minlength=nb)
+        bar["g_venda"] = np.bincount(codigos, weights=vol * (v & grande), minlength=nb)
+        m = medidas(bar)
+        for k, (x, y) in enumerate(PARES):
+            out[i, k] = _spearman(m[x].to_numpy(), m[y].to_numpy())
+    return out
 
 
-def estudo(dias: list[DiaPreparado], n_placebo: int = 1000) -> pd.DataFrame:
+def placebo(dias: list[DiaPreparado], n: int = 1000, semente: int = 7,
+            processos: int | None = None) -> dict:
+    """Teste 3: embaralha o lado agressor dentro de cada pregao e refaz o teste 1.
+
+    A estatistica do teste 1 e a media das correlacoes diarias, entao cada pregao
+    pode ser embaralhado em paralelo; a semente de cada pregao e semente + indice.
+    """
+    processos = processos or _processos_padrao()
+    partes = _mapa(_placebo_dia, [(d.arquivo, d.inferir_lado, d.limiar, n, semente + i)
+                                  for i, d in enumerate(dias)], processos)
+    cubo = np.stack(partes)                      # dias x n x pares
+    with np.errstate(all="ignore"):
+        media = np.nanmean(cubo, axis=0)         # n x pares
+    return {par: media[:, k] for k, par in enumerate(PARES)}
+
+
+def estudo(dias: list[DiaPreparado], n_placebo: int = 1000, processos: int | None = None) -> pd.DataFrame:
     tab = pd.concat([d.tab for d in dias])
     nomes = [d.dia for d in dias]
     treino = nomes[: len(nomes) // 2]
@@ -270,7 +362,7 @@ def estudo(dias: list[DiaPreparado], n_placebo: int = 1000) -> pd.DataFrame:
     aj = holm(pval)
     res["p_holm"] = [aj[(r.medida, r.alvo)] for r in res.itertuples()]
     if n_placebo:
-        dist = placebo(dias, n_placebo)
+        dist = placebo(dias, n_placebo, processos=processos)
         res["placebo_p95"] = [np.nanpercentile(np.abs(dist[(r.medida, r.alvo)]), 95) for r in res.itertuples()]
         res["fora_placebo"] = res["rho"].abs() > res["placebo_p95"]
     else:

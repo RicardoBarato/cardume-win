@@ -16,7 +16,7 @@ Cada fase só avança quando a anterior estiver validada.
 - [x] Conta em modo **hedge**: executor testado no tester com a `Aleatoria` (2026-12-09). Para operar, preferir netting
 - [ ] Medir quantos níveis de book a corretora entrega
 - [ ] Ligar o coletor diariamente em conta demo
-- [x] Teste de infraestrutura no tester (2026-12-09): `Aleatoria` no WINZ26, 34 dias com ticks reais. Stop, alvo, zeragem, limite de entradas, perdas seguidas e diário conferidos; achou e corrigiu o P/L aberto com cotação ruim
+- [x] Teste de infraestrutura no tester (2026-12-09): `Aleatoria` no WINZ26, 16/10–08/12. Stop, alvo, zeragem, limite de entradas, perdas seguidas e diário conferidos; achou e corrigiu o P/L aberto com cotação ruim. *Correção:* a corretora só tinha ticks reais a partir de 03/12, então o período antes disso rodou com ticks gerados das barras de 1 min (suficiente para testar a mecânica, não para medir resultado)
 - [ ] Teste de infraestrutura em conta demo
 - [x] Medir histórico disponível: `WIN$N`/`WIN@N` com barras de 1 min desde 2021-12-09; contratos vencidos não disponíveis ([detalhes](VALIDACAO.md#o-que-a-clear-entrega-medido-em-2026-12-09))
 - [ ] Confirmar em fonte primária: grade horária vigente, tabela de tarifas B3, margem, corretagem
