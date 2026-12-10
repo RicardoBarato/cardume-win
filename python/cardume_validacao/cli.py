@@ -160,6 +160,10 @@ def _cmd_acompanhamento(a) -> int:
         if "stopado" in ops and len(ops):
             print(f"   stop medio {ops['stop'].mean():.0f} pts (R$ {ops['stop'].mean() * ac.VALOR_PONTO:.0f}); "
                   f"stopadas {int(ops['stopado'].sum())}")
+            liq_op = ops["dir"] * (ops["sai"] - ops["ent"]) - ac.CUSTO
+            for teto in ac.TETOS_REAIS:
+                fez = ops["stop"] * ac.VALOR_PONTO <= teto
+                print(f"   com teto de R$ {teto}: {int(fez.sum())} operacoes, liquido R$ {liq_op[fez].sum() * ac.VALOR_PONTO:+.2f}")
         if r["operacoes"]:
             print(f"   acerto {r['acerto']:.1%} | payoff {r['payoff']:.2f} | fator de lucro {r['fator_lucro']:.2f} | "
                   f"liquido/pregao {r['liquido_por_pregao']:+.1f} pts | total {r['total_pts']:+.0f} pts "

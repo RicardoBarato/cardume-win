@@ -134,3 +134,16 @@ tem nenhum, e a NAV só checa a saída a cada 30 min.
 
 A estratégia é descartada se **qualquer** das duas versões ficar abaixo do seu limite
 num marco.
+
+**Teto em R$ (efeito no backtest, versão com stop, 1 contrato):**
+
+| Teto por operação | ROD_F: operações / líquido 5 anos | NAV: operações / líquido 5 anos | NAV: rebaixamento de 1 ano (p95) |
+|---|---|---|---|
+| sem teto | 100% / +R$ 3.625 | 100% / +R$ 10.674 | R$ 4.059 |
+| R$ 400 | 98% / +R$ 3.417 | 98% / +R$ 10.361 | R$ 4.095 |
+| R$ 300 | 98% / +R$ 3.417 | 88% / +R$ 10.449 | R$ 3.027 |
+| R$ 200 | 98% / +R$ 3.417 | 60% / +R$ 6.160 | R$ 2.454 |
+| R$ 150 | 95% / +R$ 3.628 | 11% / +R$ 478 | R$ 1.034 |
+
+O teto não entra nas regras de parada. A ferramenta mostra o resultado acompanhado com
+cada teto da tabela, e o dono escolhe o teto **antes** de operar com dinheiro.

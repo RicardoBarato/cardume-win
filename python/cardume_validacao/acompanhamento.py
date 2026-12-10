@@ -153,6 +153,7 @@ def resumo(nome: str, ops: pd.DataFrame, dias: list, custo: float = CUSTO, limia
 # de fechamento (a ultima do dia) nao dispara stop.
 K_STOP = {"ROD_F": 0.20, "NAV": 0.50}
 DIAS_AMPLITUDE = 20
+TETOS_REAIS = (150, 200, 300, 400)   # so relatorio: o teto e decidido pelo dono antes de operar
 TICK = 5.0
 
 
