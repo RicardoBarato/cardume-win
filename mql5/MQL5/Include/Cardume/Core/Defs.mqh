@@ -21,6 +21,9 @@
 // Variavel global do terminal que funciona como botao de parada manual.
 // Crie com F3 (Variaveis Globais) e valor 1 para zerar e parar o robo.
 #define CARDUME_GV_PARAR  "CARDUME_PARAR"
+// Spread acima disto (em ticks) = cotacao suspeita: o robo nao entra nem
+// usa o P/L aberto no risco do dia. No WIN 1 tick = 5 pontos.
+#define CARDUME_SPREAD_MAX_TICKS 40
 
 // Sinal devolvido por uma estrategia.
 enum ENUM_CARD_SINAL

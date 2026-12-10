@@ -81,12 +81,22 @@ public:
 
    double            Volume(void) const { return Selecionar() ? PositionGetDouble(POSITION_VOLUME) : 0.0; }
 
-   // P/L flutuante da posicao do robo em R$.
+   // P/L flutuante da posicao do robo em R$, marcado no preco de SAIDA
+   // (bid para comprado, ask para vendido). Calculado aqui, e nao com
+   // POSITION_PROFIT: em contratos de bolsa o terminal usa o ultimo negocio,
+   // e no testador com ticks gerados ele vem zerado (P/L de -R$ 34 mil numa
+   // posicao 1 ponto contra). Quem chama deve checar CMercado::CotacaoValida().
    double            ResultadoAberto(void) const
      {
       if(!Selecionar())
          return 0.0;
-      return PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP);
+      int dir = PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1;
+      double saida = dir > 0 ? m_mercado.Bid() : m_mercado.Ask();
+      if(saida <= 0)
+         return 0.0;
+      double pontos = (saida - PositionGetDouble(POSITION_PRICE_OPEN)) * dir / m_mercado.Ponto();
+      return pontos * m_mercado.ValorPorPonto() * PositionGetDouble(POSITION_VOLUME)
+             + PositionGetDouble(POSITION_SWAP);
      }
 
    // Abre a mercado com stop obrigatorio. direcao = +1 compra, -1 venda.

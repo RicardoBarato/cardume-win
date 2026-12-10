@@ -93,3 +93,36 @@ def ler_ticks(arquivo: str | Path) -> pd.DataFrame:
         default="nao_negocio",
     )
     return t
+
+
+# Linhas do log do agente do testador (Tester/Agent-*/logs/AAAAMMDD.log, UTF-16)
+# que avisam que o "ticks reais" nao foi usado naquele dia.
+_AVISOS_TICKS = {
+    "no real ticks within a day": "sem ticks reais",
+    "all the real ticks discarded within a day": "ticks reais descartados",
+}
+
+
+def dias_sem_ticks_reais(arquivo_log: str | Path) -> dict[str, str]:
+    """Dias em que o testador NAO usou ticks reais e gerou ticks sinteticos.
+
+    Resultado de backtest nesses dias nao vale: com ticks gerados o testador pode
+    executar stop/alvo em precos que nunca existiram. Retorna {"AAAA.MM.DD": motivo}
+    da ultima rodada registrada no log.
+    """
+    texto = Path(arquivo_log).read_bytes()
+    try:
+        linhas = texto.decode("utf-16").splitlines()
+    except UnicodeError:
+        linhas = texto.decode("cp1252", errors="replace").splitlines()
+    # so a ultima rodada: a partir da ultima linha "generating based on real ticks"
+    inicio = max((i for i, l in enumerate(linhas) if "generating based on real ticks" in l), default=0)
+    dias: dict[str, str] = {}
+    for l in linhas[inicio:]:
+        for chave, motivo in _AVISOS_TICKS.items():
+            if chave in l:
+                for parte in l.split():
+                    if len(parte) == 10 and parte[4] == "." and parte[7] == ".":
+                        dias[parte] = motivo
+                        break
+    return dias

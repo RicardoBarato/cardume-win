@@ -3,6 +3,8 @@
 *.ex4
 *.log
 *.ini
+# exemplos de configuracao do testador (sem dados pessoais)
+!/config-tester/*.ini
 *.dat
 *.hcc
 *.hst

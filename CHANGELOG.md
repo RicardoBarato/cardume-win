@@ -12,13 +12,27 @@ formato exigido pelo MT5 (`x.yy`).
   No tester, ficam na pasta do agente. Constante `CARDUME_ARQ_COMUM` em `Defs.mqh`.
 - `CardumeDiagFlags` registra no log quando não consegue gravar o CSV.
 
+### Adicionado
+- `cardume-validacao log-tester`: lista os dias em que o testador não usou ticks reais;
+  `cardume-validacao negocios --excluir-dias` tira esses dias da análise.
+- Exemplo de configuração para rodar o testador pela linha de comando (`config-tester/`).
+- `CMercado::CotacaoValida()`: com bid/ask zerado, book cruzado ou spread acima de
+  `CARDUME_SPREAD_MAX_TICKS`, o robô não entra, não move stop e não usa o P/L aberto no
+  risco do dia.
+- Aviso no log com o resumo do dia quando a perda máxima dispara.
+
 ### Corrigido
+- P/L aberto calculado pelo bid/ask, e não por `POSITION_PROFIT`: em contrato de bolsa o
+  terminal usa o último negócio, e com ticks sintéticos no testador isso dava prejuízo de
+  R$ 34 mil numa posição 1 ponto contra, disparando a perda máxima do dia.
 - `OptimizationExport.mqh` estava fora do git por uma regra do `.gitignore`; o CI agora
   confere se todo `#include` aponta para arquivo versionado.
 
 ### Documentação
 - Primeiro resultado do diagnóstico de flags (`docs/DIAGNOSTICO.md`).
 - Instalação em outro disco com MT5 portátil (`docs/INSTALACAO.md`).
+- Séries contínuas perdem o agressor; histórico disponível na corretora; armadilha dos
+  ticks sintéticos no testador (`docs/VALIDACAO.md`).
 
 ## [0.1.0] — 2026-12-09 — Fase 0 (fundação)
 

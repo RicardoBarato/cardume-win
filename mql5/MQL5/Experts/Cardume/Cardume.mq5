@@ -83,6 +83,7 @@ CDiario                g_diario;
 CExportadorOtimizacao  g_exportador;
 CEstrategia           *g_estrategia = NULL;
 datetime               g_ultimaBarra = 0;
+double                 g_ultimoAberto = 0.0;   // P/L aberto da ultima cotacao valida
 string                 g_estado = "";
 
 //+------------------------------------------------------------------+
@@ -232,6 +233,11 @@ void TratarSinal(const ENUM_CARD_SINAL sinal, const datetime agora, const bool v
       CLog::Debug("Sinal ignorado: fora da janela de entradas.");
       return;
      }
+   if(!g_mercado.CotacaoValida())
+     {
+      CLog::Aviso(StringFormat("Sinal ignorado: cotacao suspeita (bid %g, ask %g).", g_mercado.Bid(), g_mercado.Ask()));
+      return;
+     }
    string motivo;
    if(!g_risco.PodeAbrir(motivo))
      {
@@ -253,7 +259,15 @@ void Ciclo(void)
       return;
    datetime agora = TimeCurrent();
    bool venceHoje = g_mercado.VenceHoje(agora);
-   g_risco.Atualizar(agora, g_exec.ResultadoAberto());
+   bool cotacaoOk = g_mercado.CotacaoValida();
+   // Com cotacao suspeita, o P/L aberto calculado pelo terminal e lixo: mantem o ultimo valido.
+   double aberto = g_exec.ResultadoAberto();
+   if(!g_exec.TemPosicao())
+      g_ultimoAberto = 0.0;
+   else
+      if(cotacaoOk)
+         g_ultimoAberto = aberto;
+   g_risco.Atualizar(agora, g_ultimoAberto);
 
    // 1. Parada manual
    if(CGestorRisco::ParadaManual())
@@ -272,6 +286,9 @@ void Ciclo(void)
    // 3. Limites do dia
    if(g_risco.PerdaMaximaAtingida())
      {
+      if(g_exec.TemPosicao())
+         CLog::Aviso(StringFormat("Perda maxima do dia: %s | bid %g ask %g", g_risco.Resumo(),
+                                  g_mercado.Bid(), g_mercado.Ask()));
       g_exec.Zerar("perda maxima do dia");
       g_estado = "BLOQUEADO: perda maxima do dia";
       return;
@@ -283,7 +300,8 @@ void Ciclo(void)
       return;
      }
    // 4. Protecao da posicao aberta
-   g_exec.GerenciarStops(InpBreakevenPts, InpBreakevenFolgaPts, InpTrailInicioPts, InpTrailDistPts, InpTrailPassoPts);
+   if(cotacaoOk)
+      g_exec.GerenciarStops(InpBreakevenPts, InpBreakevenFolgaPts, InpTrailInicioPts, InpTrailDistPts, InpTrailPassoPts);
    // 5. Estrategia (so em barra nova)
    if(NovaBarra())
       TratarSinal(g_estrategia.Sinal(agora, g_exec.Direcao()), agora, venceHoje);

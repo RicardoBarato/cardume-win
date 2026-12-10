@@ -188,3 +188,20 @@ def test_ler_ticks_classifica_igual_ao_mql5(tmp_path):
         encoding="cp1252")
     t = io_mt5.ler_ticks(tmp_path / "t.csv")
     assert t["agressor"].tolist() == ["compra", "venda", "sem_lado", "indefinido", "nao_negocio"]
+
+
+def test_dias_sem_ticks_reais(tmp_path):
+    from cardume_validacao import io_mt5
+    log = tmp_path / "20261209.log"
+    linhas = [
+        "XX\t0\t17:00\tWINZ26 : 2026.11.30 23:59 - no real ticks within a day",  # rodada antiga
+        "XX\t0\t20:50\tWINZ26,M5 (Corretora): generating based on real ticks",
+        "XX\t0\t20:50\tWINZ26 : 2026.12.03 23:59 - no real ticks within a day",
+        "XX\t0\t20:50\tWINZ26 : 2026.12.04 23:59 - all the real ticks discarded within a day",
+        "XX\t0\t20:50\tWINZ26 : 2026.12.04 23:59 - 1774239 tick prices mismatch for 562 minute bars",
+    ]
+    log.write_bytes("\r\n".join(linhas).encode("utf-16"))
+    assert io_mt5.dias_sem_ticks_reais(log) == {
+        "2026.12.03": "sem ticks reais",
+        "2026.12.04": "ticks reais descartados",
+    }

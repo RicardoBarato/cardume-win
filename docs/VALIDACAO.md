@@ -14,10 +14,54 @@ toca até a etapa 6). Tudo que for testado depois disso **conta** no número de 
 
 ## 1. Dados corretos
 
-- Strategy Tester em **"Cada tick baseado em ticks reais"**.
-- **Contrato a contrato** (ex.: WINQ26, depois WINV26…), não `WIN$`: a série contínua
-  emenda contratos com saltos na rolagem e símbolos customizados perdem as flags de agressão.
-- Conta de teste em modo **netting/bolsa**.
+- Strategy Tester em **"Cada tick baseado em ticks reais"** sempre que houver ticks.
+- **Contrato a contrato** (ex.: WINQ26, depois WINV26…) quando a corretora oferecer os
+  contratos vencidos. A série contínua emenda contratos com saltos na rolagem e
+  **perde o lado agressor** (todo negócio vem como compra, ver [DIAGNOSTICO.md](DIAGNOSTICO.md)).
+- Conta de teste em modo **netting/bolsa** (a conta hedge também funciona: testado em
+  2026-12-09 com a `Aleatoria`).
+- **Confira o log do agente** depois de cada teste. Em dias sem ticks reais, o testador
+  gera ticks sintéticos sem aviso na tela, e o resultado desses dias não vale (ver abaixo):
+
+```powershell
+cardume-validacao log-tester --arquivo "<pasta de dados>\Tester\Agent-127.0.0.1-3000\logs\AAAAMMDD.log"
+cardume-validacao negocios --arquivo negocios_WINZ26_26120900_tester.csv --excluir-dias 2026.12.03,2026.12.04
+```
+
+### O que a Clear entrega (medido em 2026-12-09)
+
+| Dado | Disponível |
+|---|---|
+| Contratos vencidos (WINV26, WINQ26…) | **não**: só o vigente e os futuros |
+| Barras do contrato vigente | desde a listagem (WINZ26: 2026-05-12) |
+| Ticks reais com agressor | só os meses recentes do contrato vigente |
+| Séries contínuas `WIN$`, `WIN@` (e `N`, `D`) | barras de 1 min desde **2021-12-09** (~5 anos), sem agressor |
+
+Consequência: estratégias de **preço e volume** (Fase 1) podem ser testadas em `WIN$N` ou
+`WIN@N` com "OHLC de 1 minuto", cerca de 5 anos. Estratégias de **fluxo** (Fase 2) só têm
+os ticks recentes e o acervo do [coletor](COLETOR.md).
+
+### Armadilha: ticks sintéticos no testador
+
+Quando os ticks de um dia não batem com as barras de 1 minuto, o testador **descarta os
+ticks reais e gera ticks sintéticos**. Nesses ticks o "último preço" vem zerado, e o
+testador, que dispara stop e alvo de contratos de bolsa pelo último preço, fecha a posição
+no mesmo segundo da entrada. Visto em 03, 04 e 07/12/2026 no WINZ26. O Cardume calcula o
+resultado aberto pelo bid/ask (e não pelo número do terminal) para que isso não dispare a
+perda máxima do dia por engano, mas os negócios desses dias continuam sem valor.
+
+### Rodar o testador sem abrir a tela
+
+O MT5 aceita um arquivo de configuração na linha de comando. Exemplo em
+[`config-tester/aleatoria_WINZ26.ini`](../config-tester/aleatoria_WINZ26.ini). Copie para a pasta do
+terminal, **feche o MT5** e rode:
+
+```powershell
+& "<pasta do MT5>\terminal64.exe" /portable /config:"<pasta do MT5>\aleatoria_WINZ26.ini"
+```
+
+O terminal abre, roda o teste, grava o relatório e fecha sozinho (`ShutdownTerminal=1`).
+Tire o `/portable` se o seu MT5 não for portátil.
 
 ## 2. Custos realistas
 

@@ -13,17 +13,19 @@ Cada fase só avança quando a anterior estiver validada.
 - [x] Validação em Python: DSR, PBO/CSCV, Monte Carlo, walk-forward, custos, benchmark
 - [x] **Experimento das flags** (2026-12-09): feed entrega o agressor em ~98,4% dos negócios; tester preserva as flags, com ~3% menos negócios ([resultado](DIAGNOSTICO.md#resultados-medidos))
 - [ ] Explicar a diferença de ~3% entre tester e ao vivo antes de calibrar limiares absolutos de delta
-- [ ] Conta MT5 da Clear vem em modo **hedge**: revisar o executor (reversão, uma posição por magic) e testar em hedge antes da Fase 1
+- [x] Conta em modo **hedge**: executor testado no tester com a `Aleatoria` (2026-12-09). Para operar, preferir netting
 - [ ] Medir quantos níveis de book a corretora entrega
 - [ ] Ligar o coletor diariamente em conta demo
-- [ ] Teste de infraestrutura: estratégia `Aleatoria` no tester e em demo, conferindo zeragem, kill switch e diário
+- [x] Teste de infraestrutura no tester (2026-12-09): `Aleatoria` no WINZ26, 34 dias com ticks reais. Stop, alvo, zeragem, limite de entradas, perdas seguidas e diário conferidos; achou e corrigiu o P/L aberto com cotação ruim
+- [ ] Teste de infraestrutura em conta demo
+- [x] Medir histórico disponível: `WIN$N`/`WIN@N` com barras de 1 min desde 2021-12-09; contratos vencidos não disponíveis ([detalhes](VALIDACAO.md#o-que-a-clear-entrega-medido-em-2026-12-09))
 - [ ] Confirmar em fonte primária: grade horária vigente, tabela de tarifas B3, margem, corretagem
 
 ## Fase 1 — Primeira estratégia (baixa frequência)
 
 - [ ] **Momentum de fim de dia** (r_ROD, Baltussen et al. 2021): sinal ~30 min antes do fechamento, operação na última meia hora, zerado no fechamento; variante com concordância da primeira meia hora
 - [ ] **Noise area + VWAP** (Zarattini, Aziz & Barbon) como segunda candidata
-- [ ] Regra pré-registrada, teste contrato a contrato com ticks reais, DSR contando todas as variantes, PBO
+- [ ] Regra pré-registrada, teste em `WIN@N` (OHLC 1 min, ~5 anos) e conferência no contrato vigente com ticks reais, DSR contando todas as variantes, PBO
 - [ ] Filtros de regime testados como variáveis: range da 1ª hora vs ATR, dias de payroll/CPI/Copom, WDO
 - [ ] Incubação de 1–3 meses em demo ou com 1 contrato
 

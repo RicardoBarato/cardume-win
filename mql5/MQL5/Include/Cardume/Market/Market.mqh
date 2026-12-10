@@ -12,6 +12,7 @@
 #ifndef CARDUME_MARKET_MARKET_MQH
 #define CARDUME_MARKET_MARKET_MQH
 
+#include "../Core/Defs.mqh"
 #include "../Core/Logger.mqh"
 #include "../Core/TimeUtils.mqh"
 
@@ -62,6 +63,21 @@ public:
    double            Tick(void)      const { return m_tick; }
    double            Bid(void)       const { return SymbolInfoDouble(m_simbolo, SYMBOL_BID); }
    double            Ask(void)       const { return SymbolInfoDouble(m_simbolo, SYMBOL_ASK); }
+
+   // Cotacao utilizavel? Descarta bid/ask zerados, book cruzado (leilao) e
+   // spread absurdo. O feed da B3 traz cotacoes assim de vez em quando
+   // (medido: bid=0 e ask=0 em ticks de 12/2026). Usar uma delas no P/L
+   // aberto dispararia a perda maxima do dia sem perda de verdade.
+   bool              CotacaoValida(const int spreadMaxTicks = CARDUME_SPREAD_MAX_TICKS) const
+     {
+      double b = Bid(), a = Ask();
+      if(b <= 0 || a <= 0 || a < b)
+         return false;
+      return (a - b) <= spreadMaxTicks * m_tick + m_tick / 2.0;
+     }
+
+   // R$ por ponto por contrato (WIN: valor do tick 1,00 / tick 5 = 0,20).
+   double            ValorPorPonto(void) const { return m_tick > 0 ? m_valorTick / m_tick * m_ponto : 0.0; }
 
    // Arredonda o preco para o tick valido mais proximo (5 pontos no WIN).
    double            NormalizarPreco(const double preco) const

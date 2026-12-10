@@ -4,6 +4,7 @@ Exemplos:
     cardume-validacao otimizacao --diario otimizacao_WINZ26_..._diario.csv --passes otimizacao_..._passes.csv
     cardume-validacao negocios --arquivo negocios_WINZ26_26120900_tester.csv --limite-rebaixamento 600
     cardume-validacao custos --slippage 2
+    cardume-validacao log-tester --arquivo Tester/Agent-127.0.0.1-3000/logs/20261209.log
     cardume-validacao minbtl --testes 200 --sharpe-alvo 1.0
 """
 
@@ -42,8 +43,25 @@ def _cmd_otimizacao(a) -> int:
     return 0
 
 
+def _cmd_log_tester(a) -> int:
+    dias = io_mt5.dias_sem_ticks_reais(a.arquivo)
+    if not dias:
+        print("OK: todos os dias do teste usaram ticks reais.")
+        return 0
+    print(f"ATENCAO: {len(dias)} dia(s) sem ticks reais (o testador gerou ticks sinteticos):")
+    for d, motivo in sorted(dias.items()):
+        print(f"  {d}  {motivo}")
+    print("Exclua esses dias da analise (cardume-validacao negocios --excluir-dias ...).")
+    return 1
+
+
 def _cmd_negocios(a) -> int:
     df = io_mt5.ler_diario_negocios(a.arquivo)
+    if a.excluir_dias:
+        excluir = {d.strip() for d in a.excluir_dias.split(",") if d.strip()}
+        antes = df["posicao"].nunique()
+        df = df[~df["posicao"].isin(df.loc[df["tempo"].dt.strftime("%Y.%m.%d").isin(excluir), "posicao"])]
+        print(f"Excluidas {antes - df['posicao'].nunique()} posicoes de {len(excluir)} dia(s).")
     fech = io_mt5.negocios_fechados(df)
     if fech.empty:
         print("Nenhum negocio fechado no arquivo.")
@@ -92,7 +110,12 @@ def main(argv=None) -> int:
     n.add_argument("--arquivo", required=True)
     n.add_argument("--limite-rebaixamento", type=float, default=None)
     n.add_argument("--slippage", type=float, default=1.0, help="ticks por lado")
+    n.add_argument("--excluir-dias", default="", help="AAAA.MM.DD separados por virgula")
     n.set_defaults(f=_cmd_negocios)
+
+    lt = sub.add_parser("log-tester", help="Dias em que o testador nao usou ticks reais")
+    lt.add_argument("--arquivo", required=True, help="log do agente (Tester/Agent-*/logs/AAAAMMDD.log)")
+    lt.set_defaults(f=_cmd_log_tester)
 
     c = sub.add_parser("custos", help="Custo por contrato no WIN")
     c.add_argument("--taxa", type=float, default=0.25, help="taxas B3 por lado (R$)")
