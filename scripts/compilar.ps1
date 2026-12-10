@@ -18,7 +18,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path -Parent $PSScriptRoot
-$fontes = Get-ChildItem (Join-Path $raiz "mql5\MQL5\Experts\Cardume") -Filter *.mq5
+$fontes = Get-ChildItem (Join-Path $raiz "mql5\MQL5\Experts\Cardume"), (Join-Path $raiz "mql5\MQL5\Scripts\Cardume") -Filter *.mq5
 
 if (-not $MetaEditor) {
   $MetaEditor = Get-ChildItem "C:\Program Files", "C:\Program Files (x86)" -Recurse -Filter MetaEditor64.exe -ErrorAction SilentlyContinue -Depth 2 |

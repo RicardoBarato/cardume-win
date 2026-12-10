@@ -6,6 +6,7 @@
   Cria:
     <PastaDados>\MQL5\Experts\Cardume  -> <repo>\mql5\MQL5\Experts\Cardume
     <PastaDados>\MQL5\Include\Cardume  -> <repo>\mql5\MQL5\Include\Cardume
+    <PastaDados>\MQL5\Scripts\Cardume  -> <repo>\mql5\MQL5\Scripts\Cardume
   Junctions nao exigem administrador. Um "git pull" passa a atualizar o MT5.
   Sem -PastaDados, lista as pastas de dados encontradas.
 
@@ -40,7 +41,8 @@ if (-not (Test-Path $mql5)) { throw "Nao achei a pasta MQL5 em '$PastaDados'. Us
 
 $links = @(
   @{ Link = Join-Path $mql5 "Experts\Cardume"; Alvo = Join-Path $raiz "mql5\MQL5\Experts\Cardume" },
-  @{ Link = Join-Path $mql5 "Include\Cardume"; Alvo = Join-Path $raiz "mql5\MQL5\Include\Cardume" }
+  @{ Link = Join-Path $mql5 "Include\Cardume"; Alvo = Join-Path $raiz "mql5\MQL5\Include\Cardume" },
+  @{ Link = Join-Path $mql5 "Scripts\Cardume"; Alvo = Join-Path $raiz "mql5\MQL5\Scripts\Cardume" }
 )
 
 foreach ($l in $links) {
