@@ -304,3 +304,50 @@ def test_momentum_acha_efeito_plantado_e_nao_inventa(efeito, deve_passar):
     else:
         assert not r["passa"].any()
         assert (r["liquido"] < 0).all()
+
+
+# --- noise area + VWAP (Fase 1) -------------------------------------------------
+
+def _barras_tendencia(n_dias: int, tendencia: float, semente: int) -> pd.DataFrame:
+    """Passeio aleatorio de 1 min; cada dia tem uma deriva sorteada (dias de tendencia)."""
+    rng = np.random.default_rng(semente)
+    dias = pd.bdate_range("2022-01-03", periods=n_dias)
+    partes, preco = [], 120000.0
+    for d in dias:
+        fim = 18 * 60 + 25 if d.month in (11, 12, 1, 2) else 17 * 60 + 55
+        minutos = np.arange(9 * 60, fim)
+        preco += rng.normal(0, 150)
+        deriva = rng.normal(0, tendencia)
+        caminho = preco + np.cumsum(rng.normal(deriva, 15, minutos.size))
+        preco = caminho[-1]
+        t = ((d + pd.to_timedelta(minutos, unit="min")) - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)
+        partes.append(pd.DataFrame({"time": t, "open": caminho, "high": caminho + 5, "low": caminho - 5,
+                                    "close": caminho, "tick_volume": 100, "real_volume": 1000}))
+    df = pd.concat(partes, ignore_index=True)
+    df["t"] = pd.to_datetime(df["time"], unit="s")
+    return df.drop(columns="time")
+
+
+@pytest.mark.parametrize("tendencia,deve_passar", [(1.5, True), (0.0, False)])
+def test_noise_area_acha_tendencia_e_nao_inventa(tendencia, deve_passar):
+    from cardume_validacao import noise
+    dias, excl = noise.preparar(_barras_tendencia(1300, tendencia, 3))
+    assert sum("faixa" in e for e in excl) == noise.LOOKBACK
+    r = noise.estudo(dias)["resultado"].set_index("variante")
+    if deve_passar:
+        assert r["passa"].any()
+        assert r.loc["NAV", "acerto"] > 0 and r.loc["NAV", "payoff"] > 1
+    else:
+        assert not r["passa"].any()
+        assert (r["liquido_op"] < 0).all()
+
+
+def test_noise_area_simulacao_basica():
+    from cardume_validacao import noise
+    dia = {"precos": np.array([100.0, 112.0, 108.0, 90.0, 95.0]), "vwap": np.array([100.0, 104.0, 109.0, 100.0, 99.0]),
+           "teto": np.full(5, 110.0), "piso": np.full(5, 92.0), "p_fim": 97.0}
+    # NA: compra a 112 e segura ate o fim
+    assert noise.simular(dia, "NA") == [(1, 112.0, 97.0)]
+    # NAV: compra a 112, sai a 108 (abaixo do teto), nao reentra no mesmo horario,
+    # vende a 90 no seguinte e sai a 95 (acima do VWAP 99? nao: 95 < 99, mas acima do piso 92)
+    assert noise.simular(dia, "NAV") == [(1, 112.0, 108.0), (-1, 90.0, 95.0)]

@@ -114,6 +114,28 @@ def _cmd_momentum(a) -> int:
     return 0
 
 
+def _cmd_noise(a) -> int:
+    import pandas as pd
+    from . import momentum, noise
+    dias, excluidos = noise.preparar(momentum.ler_barras(a.arquivo))
+    print(f"Pregoes no estudo: {len(dias)} ({dias[0]['dia']:%Y%m%d} a {dias[-1]['dia']:%Y%m%d}); excluidos: {len(excluidos)}")
+    for e in excluidos:
+        print("  excluido", e)
+    r = noise.estudo(dias, custo=a.custo)
+    with pd.option_context("display.width", 250, "display.max_columns", 60):
+        print()
+        print(r["resultado"].round(4).T.to_string())
+    if a.saida:
+        r["resultado"].to_csv(a.saida, sep=";", index=False)
+        for v, o in r["operacoes"].items():
+            o.to_csv(a.saida.replace(".csv", f"_operacoes_{v}.csv"), sep=";", index=False)
+        print(f"Tabelas gravadas em {a.saida}")
+    passa = r["resultado"].loc[r["resultado"]["passa"]]
+    print()
+    print("Candidata da Fase 1:", passa.sort_values("dsr").iloc[-1]["variante"] if len(passa) else "nenhuma")
+    return 0
+
+
 def _cmd_negocios(a) -> int:
     df = io_mt5.ler_diario_negocios(a.arquivo)
     if a.excluir_dias:
@@ -177,6 +199,12 @@ def main(argv=None) -> int:
     mo.add_argument("--custo", type=float, default=12.5, help="pontos por ida e volta")
     mo.add_argument("--saida")
     mo.set_defaults(f=_cmd_momentum)
+
+    na = sub.add_parser("noise", help="Estudo pre-registrado da noise area + VWAP (Fase 1)")
+    na.add_argument("--arquivo", required=True, help="CSV de barras de 1 min (time,open,high,low,close,tick_volume,real_volume)")
+    na.add_argument("--custo", type=float, default=12.5, help="pontos por ida e volta")
+    na.add_argument("--saida")
+    na.set_defaults(f=_cmd_noise)
 
     fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")
     fl.add_argument("--pasta", required=True, help="pasta com ticks_AAAAMMDD.csv")

@@ -35,7 +35,8 @@ VARIANTES = [f"{s}_{j}" for j in JANELAS for s in SINAIS]
 def ler_barras(arquivo: str | Path) -> pd.DataFrame:
     df = pd.read_csv(arquivo)
     df["t"] = pd.to_datetime(df["time"], unit="s")
-    return df[["t", "open", "close"]].sort_values("t").reset_index(drop=True)
+    cols = ["t", "open", "close"] + [c for c in ("high", "low", "tick_volume", "real_volume") if c in df]
+    return df[cols].sort_values("t").reset_index(drop=True)
 
 
 def _preco_antes(t: np.ndarray, close: np.ndarray, h: np.datetime64) -> float:
@@ -59,20 +60,24 @@ def _dias_de_rolagem(dias: list[pd.Timestamp]) -> set:
     return fora
 
 
+def fim_sessao(dia: pd.Timestamp, tempos: pd.Series) -> pd.Timestamp:
+    """T_fim do pre-registro: 18:25 se ha barra entre 18:00 e 18:24, senao 17:55 se ha
+    barra entre 17:30 e 17:54, senao NaT. Barras a partir de 18:25 sao ignoradas."""
+    hm = tempos[tempos < dia + pd.Timedelta(hours=18, minutes=25)] - dia
+    if ((hm >= pd.Timedelta(hours=18)) & (hm < pd.Timedelta(hours=18, minutes=25))).any():
+        return dia + pd.Timedelta(hours=18, minutes=25)
+    if ((hm >= pd.Timedelta(hours=17, minutes=30)) & (hm < pd.Timedelta(hours=17, minutes=55))).any():
+        return dia + pd.Timedelta(hours=17, minutes=55)
+    return pd.NaT
+
+
 def tabela_diaria(barras: pd.DataFrame, excluir_rolagem: bool = True) -> tuple[pd.DataFrame, list[str]]:
     """Uma linha por pregao com os precos do pre-registro e o motivo de exclusao."""
     linhas = []
     for dia, g in barras.groupby(barras["t"].dt.normalize()):
         t = g["t"].to_numpy()
         c = g["close"].to_numpy()
-        reg = g[g["t"] < dia + pd.Timedelta(hours=18, minutes=25)]
-        hm = reg["t"] - dia
-        if ((hm >= pd.Timedelta(hours=18)) & (hm < pd.Timedelta(hours=18, minutes=25))).any():
-            t_fim = dia + pd.Timedelta(hours=18, minutes=25)
-        elif ((hm >= pd.Timedelta(hours=17, minutes=30)) & (hm < pd.Timedelta(hours=17, minutes=55))).any():
-            t_fim = dia + pd.Timedelta(hours=17, minutes=55)
-        else:
-            t_fim = pd.NaT
+        t_fim = fim_sessao(dia, g["t"])
         lin = {"dia": dia, "t_fim": t_fim, "inicio_ok": (t[0] - dia.to_datetime64()) <= INICIO_MAX.to_timedelta64()}
         if pd.notna(t_fim):
             lin["p_fim"] = _preco_antes(t, c, t_fim.to_datetime64())
