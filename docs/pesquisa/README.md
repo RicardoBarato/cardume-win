@@ -13,6 +13,7 @@ uma fonte equivalente.
 | [2026-12-resultado-noise-area.md](2026-12-resultado-noise-area.md) | Resultado: nenhuma variante passou; NAV (stop no VWAP) chegou perto: acerto 36%, payoff 2,1, +R$ 10,5 mil em 5 anos |
 | [2026-12-resultado-momentum.md](2026-12-resultado-momentum.md) | Resultado: nenhuma variante passou; ROD na janela do futuro chegou perto (+16 pts líquidos, mas caindo) |
 | [2026-12-resultado-fluxo.md](2026-12-resultado-fluxo.md) | Resultado: nenhuma medida de fluxo inferido passou (tabela em `dados/`) |
+| [2026-12-preregistro-lote.md](2026-12-preregistro-lote.md) | Pré-registro do lote de 12 estratégias: triagem no WIN e confirmação no WDO |
 | [notas/perfil_horario_win.md](notas/perfil_horario_win.md) | Perfil do WIN por meia hora: atividade, eficiência e continuidade (exploratório) |
 | [notas/order_flow_mt5_b3.md](notas/order_flow_mt5_b3.md) | Order flow e o que o MT5 entrega na B3 (flags, book, tester) |
 | [notas/players_e_dados_b3.md](notas/players_e_dados_b3.md) | Leitura de grandes players e dados públicos da B3 por tipo de investidor |
