@@ -248,8 +248,7 @@ def _cmd_lote(a) -> int:
         ops["NAV_SEM_ALMOCO"], proprios["NAV_SEM_ALMOCO"] = nav_sem_almoco(barras)
     res = lote.avaliar(ops, dias, mercado, a.n_testes, proprios)
     for r in res.itertuples():
-        print(f"
-{r.estrategia}: {r.n_ops} operacoes; bruto {r.bruto_op:+.1f} liquido {r.liquido_op:+.1f} pts/op; "
+        print(f"\n{r.estrategia}: {r.n_ops} operacoes; bruto {r.bruto_op:+.1f} liquido {r.liquido_op:+.1f} pts/op; "
               f"acerto {r.acerto:.1%} payoff {r.payoff:.2f} fator de lucro {r.fator_lucro:.2f}")
         print(f"   total R$ {r.total_reais:+,.0f}; rebaixamento R$ {r.max_rebaixamento_pts * mercado.valor_ponto:,.0f}; "
               f"maior sequencia de perdas {r.maior_seq_perdas}; stops {r.stops} alvos {r.alvos}")

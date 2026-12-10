@@ -104,3 +104,8 @@ def test_wdo_sessao_e_rolagem():
     dias = list(pd.bdate_range("2025-02-26", "2025-03-07"))
     assert lote.rolagem_wdo(dias) == {pd.Timestamp("2025-02-26"), pd.Timestamp("2025-02-27"),
                                       pd.Timestamp("2025-03-03"), pd.Timestamp("2025-03-04")}
+
+
+def test_cli_importa():
+    from cardume_validacao import cli
+    assert callable(cli.main)
