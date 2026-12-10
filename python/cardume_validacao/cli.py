@@ -150,11 +150,16 @@ def _cmd_acompanhamento(a) -> int:
     barras = barras[barras["t"] >= pd.Timestamp("2026-10-01")]
     cot = ac.Cotacoes(a.ticks)
     print(f"Acompanhamento desde {ac.INICIO:%Y-%m-%d} | custo de referencia {ac.CUSTO} pts | 1 contrato")
-    for nome, func in (("ROD_F", ac.operacoes_rod), ("NAV", ac.operacoes_nav)):
+    versoes = (("ROD_F", "pura", ac.operacoes_rod, ac.LIMIARES), ("ROD_F", "com stop", ac.rod_com_stop, ac.LIMIARES_STOP),
+               ("NAV", "pura", ac.operacoes_nav, ac.LIMIARES), ("NAV", "com stop", ac.nav_com_stop, ac.LIMIARES_STOP))
+    for nome, versao, func, limiares in versoes:
         ops, dias = func(barras)
-        r = ac.resumo(nome, ops, dias)
+        r = ac.resumo(nome, ops, dias, limiares=limiares)
         print()
-        print(f"== {nome}: {r['pregoes']} pregoes, {r['operacoes']} operacoes")
+        print(f"== {nome} ({versao}): {r['pregoes']} pregoes, {r['operacoes']} operacoes")
+        if "stopado" in ops and len(ops):
+            print(f"   stop medio {ops['stop'].mean():.0f} pts (R$ {ops['stop'].mean() * ac.VALOR_PONTO:.0f}); "
+                  f"stopadas {int(ops['stopado'].sum())}")
         if r["operacoes"]:
             print(f"   acerto {r['acerto']:.1%} | payoff {r['payoff']:.2f} | fator de lucro {r['fator_lucro']:.2f} | "
                   f"liquido/pregao {r['liquido_por_pregao']:+.1f} pts | total {r['total_pts']:+.0f} pts "
@@ -169,7 +174,8 @@ def _cmd_acompanhamento(a) -> int:
                 print("   execucao: sem bid/ask do coletor para esses horarios")
             if a.saida:
                 Path(a.saida).mkdir(parents=True, exist_ok=True)
-                ops.assign(extra_execucao=extra).to_csv(Path(a.saida) / f"acompanhamento_{nome}.csv", sep=";", index=False)
+                arq = f"acompanhamento_{nome}{'_stop' if versao != 'pura' else ''}.csv"
+                ops.assign(extra_execucao=extra).to_csv(Path(a.saida) / arq, sep=";", index=False)
         for marco, (sit, md, lim) in r["marcos"].items():
             txt = f"media {md:+.1f} pts/pregao" if sit != "pendente" else f"faltam {marco - r['pregoes']} pregoes"
             print(f"   marco {marco}: {sit} ({txt}; limite {lim:+.1f})")

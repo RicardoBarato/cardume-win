@@ -386,3 +386,27 @@ def test_acompanhamento_execucao_e_marcos(tmp_path):
     assert r["acerto"] == 0.0
     ganhos = perdas.assign(sai=300.0)
     assert ac.resumo("ROD_F", ganhos, dias)["marcos"][60][0] == "segue"
+
+
+def test_stop_de_catastrofe(monkeypatch):
+    from cardume_validacao import acompanhamento as ac
+    barras = _barras_tendencia(90, 1.0, 5)
+    inicio = pd.Timestamp("2022-03-01")
+    # stop enorme: igual a regra pura
+    monkeypatch.setitem(ac.K_STOP, "NAV", 100.0)
+    monkeypatch.setitem(ac.K_STOP, "ROD_F", 100.0)
+    pura, _ = ac.operacoes_nav(barras, inicio)
+    com, _ = ac.nav_com_stop(barras, inicio)
+    assert len(pura) > 10 and not com["stopado"].any()
+    assert np.allclose(pura[["dir", "ent", "sai"]].to_numpy(float), com[["dir", "ent", "sai"]].to_numpy(float))
+    rp, _ = ac.operacoes_rod(barras, inicio)
+    rc, _ = ac.rod_com_stop(barras, inicio)
+    assert np.allclose(rp[["ent", "sai"]].to_numpy(float), rc[["ent", "sai"]].to_numpy(float))
+    # stop curto: dispara, perda limitada a stop (+ gap de abertura do minuto, aqui pequeno)
+    monkeypatch.setitem(ac.K_STOP, "NAV", 0.02)
+    com, _ = ac.nav_com_stop(barras, inicio)
+    st = com[com["stopado"]]
+    assert len(st) > 0
+    perda = -(st["dir"] * (st["sai"] - st["ent"]))
+    assert (perda <= st["stop"] + 30).all() and (perda >= st["stop"] - 1e-9).all()
+    assert (st["h_sai"] > st["h_ent"]).all()

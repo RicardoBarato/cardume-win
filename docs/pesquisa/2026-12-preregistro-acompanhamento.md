@@ -91,3 +91,46 @@ do leilão de fechamento**, e não zerar antes das 18:25.
 operação da ROD_F, +24,8 vêm do pregão contínuo (17:55 a 18:23) e +3,6 do último minuto
 somado ao leilão. Em 2025–2026, a parte do leilão foi negativa (−2,2 e −0,9) e a do
 contínuo continuou em +16 a +17 pontos brutos.
+
+---
+
+## Adendo 2 — 2026-12-10, antes do primeiro pregão acompanhado: stop de catástrofe
+
+**Por quê:** o núcleo do robô exige stop em toda ordem, e o dono do projeto quer saber
+sempre quanto pode perder por operação. As regras puras não têm stop fixo: a ROD_F não
+tem nenhum, e a NAV só checa a saída a cada 30 min.
+
+**Regra (fixada antes de medir o efeito):**
+
+- Distância do stop = **k × amplitude diária média dos 20 pregões anteriores** (máxima −
+  mínima, sem dias de rolagem), arredondada ao tick, com mínimo de 1 tick.
+- **k = 0,20 na ROD_F e k = 0,50 na NAV**, cerca de 1,4 vez a excursão contra que 90% das
+  operações sofreram no backtest (14% e 37% da amplitude). A escolha veio de um
+  levantamento exploratório em dados já vistos.
+- Checado minuto a minuto, só no pregão contínuo; a barra do leilão de fechamento não
+  dispara stop. Saída pelo preço do stop, ou pela abertura do minuto se ela já passar
+  do stop.
+- Na NAV, depois de um stop, a regra continua normal e pode entrar de novo a partir do
+  horário de decisão seguinte.
+- **Teto por operação em R$:** decisão do dono do projeto, ainda não definida. Quando for,
+  a operação cujo stop × R$ 0,20 passar do teto não é feita. Até lá, nenhuma é pulada.
+
+**Efeito no backtest (5 anos, medido depois de fixar k):**
+
+| | Stopadas | Stop médio | Líquido por operação | Pior operação | Acerto | Payoff |
+|---|---|---|---|---|---|---|
+| ROD_F pura → com stop | 2,7% | 432 pts (R$ 86) | +16,0 → +15,4 | −2.412 → −798 pts | 52,1% → 51,9% | 1,11 → 1,11 |
+| NAV pura → com stop | 3,2% | 1.057 pts (R$ 211) | +36,9 → +37,5 | −2.968 → −1.922 pts | 35,8% → 35,8% | 2,10 → 2,11 |
+
+**Acompanhamento:** as duas versões, pura e com stop, são acompanhadas. A versão com stop
+é a que o robô operaria, e tem limites de parada próprios, calculados do mesmo jeito
+(percentil 5 das janelas do backtest com stop):
+
+| Marco | ROD_F com stop | NAV com stop |
+|---|---|---|
+| 60 pregões | −57,7 pts/dia | −97,2 pts/dia |
+| 120 pregões | −35,5 pts/dia | −38,4 pts/dia |
+| 250 pregões | −11,7 pts/dia | +3,1 pts/dia |
+
+A estratégia é descartada se **qualquer** das duas versões ficar abaixo do seu limite
+num marco.
