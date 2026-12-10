@@ -262,6 +262,46 @@ def _cmd_lote(a) -> int:
     return 0
 
 
+def _cmd_gestao(a) -> int:
+    from . import gestao, lote, noise
+    from .momentum import ler_barras
+
+    barras = ler_barras(a.arquivo)
+    if a.ate:
+        barras = barras[barras["t"] < pd.Timestamp(a.ate)]
+    dias, excl = lote.preparar(barras, lote.WIN)
+    print(f"WIN: {len(dias)} pregoes validos ({dias[0].dia:%Y-%m-%d} a {dias[-1].dia:%Y-%m-%d}), {len(excl)} excluidos")
+    if a.parte in ("A", "AB"):
+        diario = gestao.parte_a(dias)
+        res = gestao.avaliar_a(diario)
+        print("\nPARTE A - entradas aleatorias (R = distancia do stop; D = bruto real - placebo, em R)")
+        for r in res.itertuples():
+            print(f"{r.regra:18s} R~{r.r_pts_medio:5.0f} pts  bruto {r.bruto_r:+.4f}R placebo {r.placebo_r:+.4f}R "
+                  f"D {r.D:+.4f}R p {r.p:.4f} (Holm {r.p_holm:.3f}) anos D+ {r.anos_D_pos}/{r.n_anos} "
+                  f"custo {r.custo_r:.4f}R liquido {r.liq_r:+.4f}R ({r.liq_pts:+.1f} pts) acerto {r.acerto:.1%} "
+                  f"payoff {r.payoff:.2f} FL {r.fator_lucro:.2f} passa {r.passa}")
+        if a.saida:
+            os.makedirs(a.saida, exist_ok=True)
+            res.to_csv(os.path.join(a.saida, "gestao_parte_a.csv"), index=False)
+            diario.to_csv(os.path.join(a.saida, "gestao_parte_a_diario.csv"), index=False)
+    if a.parte in ("B", "AB"):
+        dias_nav, _ = noise.preparar(barras)
+        res, ops = gestao.parte_b(dias, gestao.sinais_nav(dias_nav))
+        print("\nPARTE B - entradas da NAV com a gestao trocada")
+        for r in res.itertuples():
+            print(f"{r.regra:18s} {r.n_ops} ops bruto {r.bruto_op:+.1f} liquido {r.liquido_op:+.1f} pts/op "
+                  f"({r.liq_r_op:+.3f}R) acerto {r.acerto:.1%} payoff {r.payoff:.2f} FL {r.fator_lucro:.2f} "
+                  f"total R$ {r.total_reais:+,.0f} rebaixamento R$ {r.max_rebaixamento_pts * 0.2:,.0f} "
+                  f"seq perdas {r.maior_seq_perdas} p {r.p:.4f} (Holm {r.p_holm:.3f}) vs aleatorio "
+                  f"{r.p_vs_aleatorio:.4f} DSR {r.dsr:.2f} anos+ {r.anos_positivos}/{r.n_anos} passa {r.passa}")
+        if a.saida:
+            os.makedirs(a.saida, exist_ok=True)
+            res.to_csv(os.path.join(a.saida, "gestao_parte_b.csv"), index=False)
+            for nome, o in ops.items():
+                o.to_csv(os.path.join(a.saida, f"gestao_parte_b_{nome}.csv"), index=False)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="cardume-validacao", description="Validacao estatistica do Cardume")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -307,6 +347,13 @@ def main(argv=None) -> int:
     lo.add_argument("--ate", help="usar barras antes desta data (AAAA-MM-DD)")
     lo.add_argument("--saida", help="pasta para gravar resumo e operacoes")
     lo.set_defaults(f=_cmd_lote)
+
+    ge = sub.add_parser("gestao", help="Stop e alvo pela volatilidade (pre-registrado)")
+    ge.add_argument("--arquivo", required=True, help="CSV de barras de 1 min")
+    ge.add_argument("--ate", help="usar barras antes desta data (AAAA-MM-DD)")
+    ge.add_argument("--parte", choices=["A", "B", "AB"], default="AB")
+    ge.add_argument("--saida", help="pasta para gravar resumos e operacoes")
+    ge.set_defaults(f=_cmd_gestao)
 
     fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")
     fl.add_argument("--pasta", required=True, help="pasta com ticks_AAAAMMDD.csv")

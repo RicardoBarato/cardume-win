@@ -6,6 +6,10 @@ formato exigido pelo MT5 (`x.yy`).
 
 ## [Não lançado]
 
+### Adicionado
+- Comando `gestao`: estudo pré-registrado de stop e alvo medidos pela volatilidade
+  (entradas aleatórias contra placebo embaralhado, e entradas da NAV).
+
 ### Alterado
 - O Cardume é só WIN: saiu o suporte ao mini dólar (`--mercado WDO`, `--com-rod-nav`).
 - Os EAs gravam em `MQL5\Files\Cardume` da pasta de dados do terminal, não mais em
