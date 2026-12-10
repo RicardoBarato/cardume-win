@@ -136,6 +136,46 @@ def _cmd_noise(a) -> int:
     return 0
 
 
+def _cmd_acompanhamento(a) -> int:
+    import pandas as pd
+    from . import acompanhamento as ac, momentum
+    from pathlib import Path
+    cache = Path(a.barras)
+    if a.baixar:
+        novas = ac.baixar_barras(a.simbolo, pd.Timestamp("2026-10-01"), a.terminal)
+        novas["time"] = (novas["t"] - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)
+        novas.drop(columns="t").to_csv(cache, index=False)
+        print(f"Barras de {a.simbolo} gravadas em {cache} ({len(novas)} barras, ate {novas['t'].max()})")
+    barras = momentum.ler_barras(cache)
+    barras = barras[barras["t"] >= pd.Timestamp("2026-10-01")]
+    cot = ac.Cotacoes(a.ticks)
+    print(f"Acompanhamento desde {ac.INICIO:%Y-%m-%d} | custo de referencia {ac.CUSTO} pts | 1 contrato")
+    for nome, func in (("ROD_F", ac.operacoes_rod), ("NAV", ac.operacoes_nav)):
+        ops, dias = func(barras)
+        r = ac.resumo(nome, ops, dias)
+        print()
+        print(f"== {nome}: {r['pregoes']} pregoes, {r['operacoes']} operacoes")
+        if r["operacoes"]:
+            print(f"   acerto {r['acerto']:.1%} | payoff {r['payoff']:.2f} | fator de lucro {r['fator_lucro']:.2f} | "
+                  f"liquido/pregao {r['liquido_por_pregao']:+.1f} pts | total {r['total_pts']:+.0f} pts "
+                  f"(R$ {r['total_reais']:+.2f}) | maior rebaixamento {r['max_rebaixamento']:.0f} pts | "
+                  f"maior sequencia de perdas {r['maior_seq_perdas']}")
+            extra = ac.custo_execucao(ops, cot)
+            ok = extra.dropna()
+            if len(ok):
+                print(f"   execucao medida em {len(ok)} de {len(extra)} operacoes: {ok.mean():+.1f} pts por ida e volta "
+                      f"(embutido no custo: {ac.ESCORREGAMENTO_EMBUTIDO:.0f})")
+            else:
+                print("   execucao: sem bid/ask do coletor para esses horarios")
+            if a.saida:
+                Path(a.saida).mkdir(parents=True, exist_ok=True)
+                ops.assign(extra_execucao=extra).to_csv(Path(a.saida) / f"acompanhamento_{nome}.csv", sep=";", index=False)
+        for marco, (sit, md, lim) in r["marcos"].items():
+            txt = f"media {md:+.1f} pts/pregao" if sit != "pendente" else f"faltam {marco - r['pregoes']} pregoes"
+            print(f"   marco {marco}: {sit} ({txt}; limite {lim:+.1f})")
+    return 0
+
+
 def _cmd_negocios(a) -> int:
     df = io_mt5.ler_diario_negocios(a.arquivo)
     if a.excluir_dias:
@@ -205,6 +245,15 @@ def main(argv=None) -> int:
     na.add_argument("--custo", type=float, default=12.5, help="pontos por ida e volta")
     na.add_argument("--saida")
     na.set_defaults(f=_cmd_noise)
+
+    ac = sub.add_parser("acompanhamento", help="Acompanhamento a frente de ROD_F e NAV (pre-registrado)")
+    ac.add_argument("--barras", required=True, help="CSV de barras de 1 min (cache; --baixar regrava)")
+    ac.add_argument("--baixar", action="store_true", help="baixa as barras pelo terminal MT5 antes")
+    ac.add_argument("--simbolo", default="WIN@N")
+    ac.add_argument("--terminal", help="caminho do terminal64.exe (modo portatil)")
+    ac.add_argument("--ticks", help="pasta dados/ do coletor (bid/ask para medir a execucao)")
+    ac.add_argument("--saida", help="pasta para gravar as operacoes")
+    ac.set_defaults(f=_cmd_acompanhamento)
 
     fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")
     fl.add_argument("--pasta", required=True, help="pasta com ticks_AAAAMMDD.csv")

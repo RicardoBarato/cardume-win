@@ -351,3 +351,38 @@ def test_noise_area_simulacao_basica():
     # NAV: compra a 112, sai a 108 (abaixo do teto), nao reentra no mesmo horario,
     # vende a 90 no seguinte e sai a 95 (acima do VWAP 99? nao: 95 < 99, mas acima do piso 92)
     assert noise.simular(dia, "NAV") == [(1, 112.0, 108.0), (-1, 90.0, 95.0)]
+
+
+# --- acompanhamento a frente ----------------------------------------------------
+
+def test_acompanhamento_execucao_e_marcos(tmp_path):
+    from cardume_validacao import acompanhamento as ac
+    pasta = tmp_path / "dados" / "WINZ26"
+    pasta.mkdir(parents=True)
+    ms = lambda h: (pd.Timestamp(h) - pd.Timestamp("1970-01-01")) // pd.Timedelta(milliseconds=1)
+    pd.DataFrame({"time_msc": [ms("2026-12-11 10:59:50"), ms("2026-12-11 11:29:55")],
+                  "bid": [100.0, 120.0], "ask": [105.0, 125.0], "last": [105.0, 120.0],
+                  "volume": [1, 1], "flags": [0, 0]}).to_csv(pasta / "ticks_20261211.csv", sep=";", index=False)
+    cot = ac.Cotacoes(tmp_path / "dados")
+    ops = pd.DataFrame([
+        # compra a 100 pela barra; o ask era 105 (+5). Sai a 120 no bid 120 (0): extra 5
+        {"dia": pd.Timestamp("2026-12-11"), "dir": 1, "h_ent": pd.Timestamp("2026-12-11 11:00"),
+         "h_sai": pd.Timestamp("2026-12-11 11:30"), "ent": 100.0, "sai": 120.0, "saida_leilao": False},
+        # vende a 100 pela barra; bid 100 (0); sai no leilao: extra 0
+        {"dia": pd.Timestamp("2026-12-11"), "dir": -1, "h_ent": pd.Timestamp("2026-12-11 11:00"),
+         "h_sai": pd.Timestamp("2026-12-11 18:25"), "ent": 100.0, "sai": 90.0, "saida_leilao": True},
+        # dia sem cotacao gravada: nan
+        {"dia": pd.Timestamp("2026-12-14"), "dir": 1, "h_ent": pd.Timestamp("2026-12-14 11:00"),
+         "h_sai": pd.Timestamp("2026-12-14 18:25"), "ent": 100.0, "sai": 90.0, "saida_leilao": True},
+    ])
+    extra = ac.custo_execucao(ops, cot)
+    assert extra.iloc[0] == 5.0 and extra.iloc[1] == 0.0 and np.isnan(extra.iloc[2])
+
+    dias = list(pd.bdate_range("2026-12-11", periods=60))
+    perdas = pd.DataFrame({"dia": dias, "dir": 1, "h_ent": dias, "h_sai": dias, "ent": 200.0, "sai": 100.0,
+                           "saida_leilao": True})
+    r = ac.resumo("ROD_F", perdas, dias)
+    assert r["marcos"][60][0] == "DESCARTAR" and r["marcos"][120][0] == "pendente"
+    assert r["acerto"] == 0.0
+    ganhos = perdas.assign(sai=300.0)
+    assert ac.resumo("ROD_F", ganhos, dias)["marcos"][60][0] == "segue"

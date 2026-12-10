@@ -56,6 +56,16 @@ no mesmo segundo da entrada. Visto em 03, 04 e 07/12/2026 no WINZ26. O Cardume c
 resultado aberto pelo bid/ask (e não pelo número do terminal) para que isso não dispare a
 perda máxima do dia por engano, mas os negócios desses dias continuam sem valor.
 
+### Armadilha: o leilão de fechamento está na última barra
+
+Nas séries da corretora, a barra de 1 min das 18:24 (ou 17:54) inclui o **leilão de
+fechamento**, um negócio de 20 a 25 mil contratos por volta das 18:31. O "fechamento do
+dia" das barras é o preço do leilão, em média 74 pontos longe do último preço do pregão
+contínuo. Toda regra que sai "no fechamento" precisa sair **no leilão** para ser
+executável como foi testada. A alternativa é usar como saída o preço de uma barra
+anterior. Medido em 2026-12-10, ver
+[acompanhamento](pesquisa/2026-12-preregistro-acompanhamento.md#adendo-1--2026-12-10-antes-do-primeiro-pregão-acompanhado).
+
 ### Rodar o testador sem abrir a tela
 
 O MT5 aceita um arquivo de configuração na linha de comando. Exemplo em

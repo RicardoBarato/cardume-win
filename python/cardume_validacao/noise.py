@@ -96,29 +96,31 @@ def preparar(barras: pd.DataFrame, excluir_rolagem: bool = True) -> tuple[list[d
             excluidos.append(f"{r['dia']:%Y%m%d}: faixa incompleta")
             continue
         a = r["abertura"]
-        dias.append({"dia": r["dia"], "precos": r["precos"], "vwap": r["vwap"], "p_fim": r["p_fim"],
+        dias.append({"dia": r["dia"], "horas": r["horas"], "t_fim": r["t_fim"],
+                     "precos": r["precos"], "vwap": r["vwap"], "p_fim": r["p_fim"],
                      "teto": max(a, f_ant_dia) * (1 + sig), "piso": min(a, f_ant_dia) * (1 - sig)})
     return dias, excluidos
 
 
-def simular(dia: dict, variante: str) -> list[tuple[int, float, float]]:
-    """Operacoes do dia: (direcao, entrada, saida)."""
-    ops, pos, entrada, saiu_agora = [], 0, 0.0, False
+def simular(dia: dict, variante: str, com_indices: bool = False) -> list[tuple]:
+    """Operacoes do dia: (direcao, entrada, saida). Com com_indices, acrescenta o indice
+    do horario de entrada e o de saida na grade (None = saida no fim do dia)."""
+    ops, pos, entrada, k_ent, saiu_agora = [], 0, 0.0, 0, False
     for k, p in enumerate(dia["precos"]):
         saiu_agora = False
         if variante == "NAV" and pos != 0:
             if pos > 0 and p < max(dia["teto"][k], dia["vwap"][k]):
-                ops.append((1, entrada, p)); pos, saiu_agora = 0, True
+                ops.append((1, entrada, p, k_ent, k)); pos, saiu_agora = 0, True
             elif pos < 0 and p > min(dia["piso"][k], dia["vwap"][k]):
-                ops.append((-1, entrada, p)); pos, saiu_agora = 0, True
+                ops.append((-1, entrada, p, k_ent, k)); pos, saiu_agora = 0, True
         if pos == 0 and not saiu_agora and not (variante == "NA" and ops):
             if p > dia["teto"][k]:
-                pos, entrada = 1, p
+                pos, entrada, k_ent = 1, p, k
             elif p < dia["piso"][k]:
-                pos, entrada = -1, p
+                pos, entrada, k_ent = -1, p, k
     if pos != 0:
-        ops.append((pos, entrada, dia["p_fim"]))
-    return ops
+        ops.append((pos, entrada, dia["p_fim"], k_ent, None))
+    return ops if com_indices else [o[:3] for o in ops]
 
 
 def _metricas_operacoes(liq: np.ndarray) -> dict:

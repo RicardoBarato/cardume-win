@@ -68,3 +68,26 @@ Se sobreviver, a estratégia pode ir para:
 
 Isso não é prova estatística de vantagem: é sobreviver a um ano de dados novos sem sinal
 de que o backtest mentiu. O acompanhamento continua até completar cerca de 4 anos.
+
+---
+
+## Adendo 1 — 2026-12-10, antes do primeiro pregão acompanhado
+
+**Achado:** na `WIN@N` da corretora, a última barra de 1 min do dia (18:24, ou 17:54 no
+outro horário) inclui o **leilão de fechamento**. É um único negócio de 20 a 25 mil
+contratos por volta das 18:31, com volume de 3 a 4 vezes o da barra anterior em dois
+terços dos dias. O preço do leilão fica, em média, 74 pontos (em módulo) longe do último
+preço do pregão contínuo.
+
+**Consequência:** `P(T_fim)`, usado na saída de fim de dia da ROD_F e da NAV, é o preço do
+leilão. Como as regras estão congeladas, a execução correspondente é **sair participando
+do leilão de fechamento**, e não zerar antes das 18:25.
+
+- A ferramenta mede o custo extra só nas pernas do pregão contínuo, pelo bid/ask. A
+  saída no leilão conta 0, porque quem participa recebe o preço do leilão.
+- O plugin do EA vai precisar mandar a ordem de saída durante o leilão.
+
+**Informativo (já com dados vistos, não muda nada):** dos +28,4 pontos brutos por
+operação da ROD_F, +24,8 vêm do pregão contínuo (17:55 a 18:23) e +3,6 do último minuto
+somado ao leilão. Em 2025–2026, a parte do leilão foi negativa (−2,2 e −0,9) e a do
+contínuo continuou em +16 a +17 pontos brutos.

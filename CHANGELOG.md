@@ -30,6 +30,11 @@ formato exigido pelo MT5 (`x.yy`).
   resultado em `docs/pesquisa` (nenhuma variante passou).
 - `cardume-validacao noise`: estudo da noise area + VWAP conforme o pré-registro, com
   acerto, payoff, fator de lucro, rebaixamento e resultado por ano (nenhuma variante passou).
+- `cardume-validacao acompanhamento`: acompanhamento à frente de ROD_F e NAV desde
+  2026-12-11, com regras de parada pré-registradas e custo de execução medido pelo bid/ask
+  do coletor (saída de fim de dia no leilão de fechamento).
+- `VALIDACAO.md`: a última barra do dia nas séries da corretora inclui o leilão de
+  fechamento.
 
 ### Corrigido
 - P/L aberto calculado pelo bid/ask, e não por `POSITION_PROFIT`: em contrato de bolsa o
