@@ -161,6 +161,10 @@ def estudo(ops: pd.DataFrame, custo: float = CUSTO_PONTOS) -> dict:
             "anos_positivos": int((por_ano > 0).sum()), "n_anos": int(por_ano.size),
             **{f"liq_{a}": float(x) for a, x in por_ano.items()},
             "sharpe_anual": metricas.sharpe_anualizado(diario[v]),
+            "acerto": float((liq > 0).mean()),
+            "payoff": float(liq[liq > 0].mean() / -liq[liq < 0].mean()),
+            "fator_lucro": float(liq[liq > 0].sum() / -liq[liq < 0].sum()),
+            "max_rebaixamento": float((np.cumsum(liq.to_numpy()) - np.maximum.accumulate(np.cumsum(liq.to_numpy()))).min()),
             "p_vs_aleatorio": benchmark.benchmark_direcao_aleatoria(
                 ops.loc[opera, f"dir_{s}_{j}"], ops.loc[opera, f"var_{j}"], valor_ponto=1.0).p_valor,
         })

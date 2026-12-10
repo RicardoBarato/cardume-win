@@ -33,6 +33,21 @@ Mas não passou na correção por 6 variantes (Holm p = 0,086; DSR = 0,81). E o 
 | PMH_V | 1.173 | −5,8 | −18,3 | −3,23 | 1 | 0,00 | 1/5 | −42,6 | −16,0 | +0,2 | −19,3 | −12,4 | +5,9 |
 | CONC_V | 768 | +0,4 | −12,1 | −1,63 | 1 | 0,00 | 2/5 | −46,1 | −4,7 | +15,1 | −30,3 | +5,6 | +4,4 |
 
+Acerto e payoff (líquido, por operação; 1 contrato, R$ 0,20 por ponto):
+
+| Variante | Acerto | Ganho médio | Perda média | Payoff | Fator de lucro | Total (pts) | Total (R$) | Maior rebaixamento (pts) | Maior sequência de perdas |
+|---|---|---|---|---|---|---|---|---|---|
+| **ROD_F** | **52,1%** | +180,5 | −163,1 | **1,11** | **1,21** | +18.805 | +3.761 | −9.740 | 8 |
+| PMH_F | 48,1% | +173,7 | −172,3 | 1,01 | 0,93 | −6.968 | −1.394 | −18.758 | 10 |
+| CONC_F | 51,6% | +186,1 | −170,1 | 1,09 | 1,16 | +10.420 | +2.084 | −9.775 | 9 |
+| ROD_V | 47,9% | +128,2 | −129,0 | 0,99 | 0,92 | −6.738 | −1.348 | −10.988 | 9 |
+| PMH_V | 43,6% | +127,9 | −131,1 | 0,98 | 0,75 | −21.448 | −4.290 | −23.538 | 13 |
+| CONC_V | 45,4% | +133,6 | −133,4 | 1,00 | 0,83 | −9.255 | −1.851 | −12.223 | 12 |
+
+ROD_F por ano: acerto de 57,3% (2022), 54,1% (2023), 54,6% (2024), **47,2% (2025)** e
+**46,8% (2026)**. Nos dois últimos anos ela ganha menos da metade das vezes e só fica
+levemente positiva porque o payoff passa de 1.
+
 Outras medidas:
 
 - Regressão do retorno da última meia hora do futuro sobre o ROD: *b* = 0,020
