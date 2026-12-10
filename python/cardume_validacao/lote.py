@@ -260,11 +260,13 @@ def _metricas(liq: np.ndarray) -> dict:
     }
 
 
-def avaliar(ops: dict[str, pd.DataFrame], dias: list[Dia], mercado: Mercado, n_testes: int) -> pd.DataFrame:
-    datas = pd.DatetimeIndex([d.dia for d in dias])
-    anos = np.where(datas.year < 2022, 2022, datas.year)
+def avaliar(ops: dict[str, pd.DataFrame], dias: list[Dia], mercado: Mercado, n_testes: int,
+            dias_proprios: dict[str, list] | None = None) -> pd.DataFrame:
+    """dias_proprios: pregoes validos de estrategias que nao usam o motor (E12 usa os da NAV)."""
     linhas = []
     for nome, o in ops.items():
+        datas = pd.DatetimeIndex((dias_proprios or {}).get(nome) or [d.dia for d in dias])
+        anos = np.where(datas.year < 2022, 2022, datas.year)
         o = o.copy()
         o["bruto"] = o["dir"] * (o["sai"] - o["ent"])
         o["liq"] = o["bruto"] - mercado.custo_pts
@@ -272,12 +274,12 @@ def avaliar(ops: dict[str, pd.DataFrame], dias: list[Dia], mercado: Mercado, n_t
         if len(o) >= 2 and np.std(por_dia) > 0:
             t, p = stats.ttest_1samp(por_dia, 0.0, alternative="greater")
             p_alea = benchmark.benchmark_direcao_aleatoria(o["dir"], o["sai"] - o["ent"], valor_ponto=1.0).p_valor
-            dsr = metricas.dsr(por_dia, n_testes, 1.0 / (len(dias) - 1))
+            dsr = metricas.dsr(por_dia, n_testes, 1.0 / (len(datas) - 1))
         else:
             t, p, p_alea, dsr = np.nan, 1.0, 1.0, 0.0
         por_ano = pd.Series(por_dia).groupby(anos).sum()
         linhas.append({
-            "estrategia": nome, "pregoes": len(dias), "n_ops": len(o),
+            "estrategia": nome, "pregoes": len(datas), "n_ops": len(o),
             "bruto_op": float(o["bruto"].mean()) if len(o) else np.nan,
             "liquido_op": float(o["liq"].mean()) if len(o) else np.nan,
             "liquido_pregao": float(por_dia.mean()), "t": float(t), "p": float(p), "p_vs_aleatorio": float(p_alea),

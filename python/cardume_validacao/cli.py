@@ -241,8 +241,12 @@ def _cmd_lote(a) -> int:
     nomes = a.estrategias.split(",") if a.estrategias else None
     print(f"{mercado.nome}: {len(dias)} pregoes validos ({dias[0].dia:%Y-%m-%d} a {dias[-1].dia:%Y-%m-%d}), "
           f"{len(excl)} excluidos; custo {mercado.custo_pts} pts por ida e volta")
-    ops = lote.rodar(dias, nomes)
-    res = lote.avaliar(ops, dias, mercado, a.n_testes)
+    ops = lote.rodar(dias, [n for n in (nomes or list(lote.ESTRATEGIAS)) if n in lote.ESTRATEGIAS])
+    proprios = {}
+    if mercado.nome == "WIN" and (nomes is None or "NAV_SEM_ALMOCO" in nomes):
+        from .estrategias.indicadores import nav_sem_almoco
+        ops["NAV_SEM_ALMOCO"], proprios["NAV_SEM_ALMOCO"] = nav_sem_almoco(barras)
+    res = lote.avaliar(ops, dias, mercado, a.n_testes, proprios)
     for r in res.itertuples():
         print(f"
 {r.estrategia}: {r.n_ops} operacoes; bruto {r.bruto_op:+.1f} liquido {r.liquido_op:+.1f} pts/op; "
