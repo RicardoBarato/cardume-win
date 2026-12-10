@@ -91,3 +91,12 @@ primeiro dia útil do mês e tem horários próprios.
 Quem passar nas duas etapas entra no acompanhamento à frente do WIN, com pré-registro de
 parada próprio, ao lado da ROD_F e da NAV. Quem não passar fica publicado como resultado
 negativo.
+
+## Adendo 1 — 2026-12-10, antes de qualquer resultado
+
+A definição de **NY** pelo horário de fim do pregão estava errada. Desde 2024 o pregão
+termina no mesmo horário o ano todo, mas a bolsa de Nova York continua mudando de horário.
+Passa a valer o calendário americano: NY abre às **10:30** de Brasília do segundo domingo
+de março ao primeiro domingo de novembro, e às **11:30** no resto do ano. Afeta só a E4.
+Descobri o erro ao olhar os horários das barras do WDO para o adendo da etapa 2, sem
+nenhum resultado calculado.

@@ -58,3 +58,39 @@ def test_preparar_e_avaliar_com_passeio_aleatorio():
     assert all(np.isfinite(d.amp20) and d.amp20 > 0 for d in dias)
     res = lote.avaliar(lote.rodar(dias, ["ORB_F30"]), dias, lote.WIN, n_testes=20)
     assert {"acerto", "payoff", "fator_lucro", "dsr", "p_holm", "total_reais"} <= set(res.columns)
+
+
+def test_orb_v30_ny_orb_orb5_rompe_ant():
+    total = minutos("09:00")
+    # parado ate 10:00; faixa 10:00-10:30 de 99900 a 100100; rompe para baixo as 11:00
+    p = _serie([(60, 100000), (10, 100100), (10, 99900), (10, 100000), (30, 100000), (30, 99500),
+                (total - 150, 99500)])
+    d = fazer_dia(p)
+    o = lote.ESTRATEGIAS["ORB_V30"](d)[0]
+    assert o["dir"] == -1 and o["ent"] == 99895 and o["saida_leilao"]
+    # ORB5: barra das 10:00 sobe (100000 -> 100050): compra a P(10:05), stop na minima - 1 tick
+    o = lote.ESTRATEGIAS["ORB5"](d)[0]
+    assert o["dir"] == 1 and o["ent"] == d.preco(d.h("10:05"))
+    assert o["motivo"] == "stop" and o["sai"] == 100000 - 5
+    # 10/03/2026 esta no horario de verao americano: NY 10:30, faixa 10:00-11:00, a queda das 11:00 rompe
+    o = lote.ESTRATEGIAS["NY_ORB"](d)[0]
+    assert o["dir"] == -1 and o["ent"] == 99895
+    # fora do horario de verao: NY 11:30, faixa 10:00-12:00 inclui a queda; sem rompimento depois
+    assert lote.ESTRATEGIAS["NY_ORB"](fazer_dia(p, dia="2026-01-13")) == []
+    assert lote.ESTRATEGIAS["NY_ORB"].__module__.endswith("rompimentos")
+    # ROMPE_ANT: abertura dentro da faixa anterior (99500-100500 por padrao); minima anterior nunca rompida
+    assert lote.ESTRATEGIAS["ROMPE_ANT"](d) == []
+    d2 = fazer_dia(p, min_ant=99800, max_ant=100500)
+    o = lote.ESTRATEGIAS["ROMPE_ANT"](d2)[0]
+    assert o["dir"] == -1 and o["ent"] == 99795 and o["sai"] == d2.p_fim
+    # abertura fora da faixa anterior: nao opera
+    assert lote.ESTRATEGIAS["ROMPE_ANT"](fazer_dia(p, min_ant=100100, max_ant=100500)) == []
+
+
+def test_horario_de_verao_eua():
+    from cardume_validacao.estrategias.rompimentos import horario_de_verao_eua
+    assert not horario_de_verao_eua(pd.Timestamp("2026-03-06"))
+    assert horario_de_verao_eua(pd.Timestamp("2026-03-09"))      # 2o domingo: 08/03
+    assert horario_de_verao_eua(pd.Timestamp("2026-10-30"))
+    assert not horario_de_verao_eua(pd.Timestamp("2026-11-02"))  # 1o domingo: 01/11
+    assert horario_de_verao_eua(pd.Timestamp("2024-07-15")) and not horario_de_verao_eua(pd.Timestamp("2024-12-10"))
