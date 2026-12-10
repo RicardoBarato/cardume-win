@@ -28,6 +28,8 @@ formato exigido pelo MT5 (`x.yy`).
 - `cardume-validacao momentum`: estudo de momentum de fim de dia conforme o
   pré-registro (6 variantes, Holm, DSR, PBO, resultado por ano). Pré-registro, adendo e
   resultado em `docs/pesquisa` (nenhuma variante passou).
+- `cardume-validacao noise`: estudo da noise area + VWAP conforme o pré-registro, com
+  acerto, payoff, fator de lucro, rebaixamento e resultado por ano (nenhuma variante passou).
 
 ### Corrigido
 - P/L aberto calculado pelo bid/ask, e não por `POSITION_PROFIT`: em contrato de bolsa o

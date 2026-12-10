@@ -25,7 +25,7 @@ Cada fase só avança quando a anterior estiver validada.
 
 - [x] **Momentum de fim de dia** (r_ROD, Baltussen et al. 2021), 6 variantes pré-registradas na `WIN@N` 2021–2026: **nenhuma passou**; ROD na janela do futuro chegou perto (+16 pts líquidos/op, positivo nos 5 anos, mas caindo para ~+2 em 2025–2026; Holm 0,086, DSR 0,81) ([resultado](pesquisa/2026-12-resultado-momentum.md))
 - [ ] Acompanhamento à frente da ROD na janela do futuro, com regra fixa e pré-registro próprio (só dados a partir de 2026-12-11)
-- [ ] **Noise area + VWAP** (Zarattini, Aziz & Barbon) como segunda candidata
+- [x] **Noise area + VWAP** (Zarattini, Aziz & Barbon), 2 variantes pré-registradas: **nenhuma passou**; a do artigo (stop no VWAP) chegou perto: +37 pts líquidos/op, acerto 36%, payoff 2,1, 4 de 5 anos positivos, Holm 0,068, DSR 0,65 ([resultado](pesquisa/2026-12-resultado-noise-area.md))
 - [ ] Regra pré-registrada, teste em `WIN@N` (OHLC 1 min, ~5 anos) e conferência no contrato vigente com ticks reais, DSR contando todas as variantes, PBO
 - [ ] Filtros de regime testados como variáveis: range da 1ª hora vs ATR, dias de payroll/CPI/Copom, WDO
 - [ ] Incubação de 1–3 meses em demo ou com 1 contrato
