@@ -7,7 +7,8 @@ arquivos da arvore. Roda no CI e deve rodar antes de cada commit:
     python scripts/verificar_privacidade.py
 
 Bloqueia:
-- extensoes que nunca devem ir para o repositorio (.ex5, .ini, .dat, .hcc, ...)
+- extensoes que nunca devem ir para o repositorio (.ex5, .ini, .dat, .hcc, ...);
+  excecao: exemplos .ini do testador em config-tester/, sem login nem servidor
 - arquivos de dados gerados pelo Cardume (ticks_*.csv, book_*.csv, negocios_*.csv, ...)
 - caminhos de usuario do Windows (C:\\Users\\<nome>), chaves de login/senha do MT5,
   numeros de conta, e-mails (exceto noreply do GitHub/Anthropic).
@@ -39,6 +40,10 @@ PADROES = [
     ("e-mail", re.compile(r"[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com|anthropic\.com|example\.com|b3\.com\.br)[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
     ("token/segredo", re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})")),
 ]
+# Exemplos de configuracao do testador podem ser .ini, desde que nao tenham a secao
+# [Common] (login, senha, servidor) nem chaves de conta.
+PASTA_INI_TESTER = "config-tester/"
+INI_PESSOAL = re.compile(r"^\s*(\[Common\]|Server\s*=|Login\s*=|Password\s*=)", re.IGNORECASE | re.MULTILINE)
 # Arquivos que explicam os padroes (e portanto os contem como exemplo).
 IGNORAR_CONTEUDO = {"scripts/verificar_privacidade.py", "LICENSE"}
 
@@ -59,7 +64,15 @@ def main() -> int:
     problemas = []
     for rel in arquivos(a.todos):
         p = RAIZ / rel
-        if p.suffix.lower() in EXTENSOES_PROIBIDAS:
+        ini_tester = rel.startswith(PASTA_INI_TESTER) and p.suffix.lower() == ".ini"
+        if ini_tester and p.exists():
+            bruto = p.read_bytes()
+            utf16 = bruto[:2] in (b"\xff\xfe", b"\xfe\xff")   # o MT5 grava .ini em UTF-16
+            texto_ini = bruto.decode("utf-16" if utf16 else "utf-8", errors="ignore")
+            if INI_PESSOAL.search(texto_ini):
+                problemas.append(f"{rel}: configuracao com login/servidor ([Common], Server=, Login=)")
+                continue
+        if p.suffix.lower() in EXTENSOES_PROIBIDAS and not ini_tester:
             problemas.append(f"{rel}: extensao proibida ({p.suffix})")
             continue
         if NOMES_PROIBIDOS.search(rel):
