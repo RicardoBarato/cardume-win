@@ -100,3 +100,19 @@ Passa a valer o calendário americano: NY abre às **10:30** de Brasília do seg
 de março ao primeiro domingo de novembro, e às **11:30** no resto do ano. Afeta só a E4.
 Descobri o erro ao olhar os horários das barras do WDO para o adendo da etapa 2, sem
 nenhum resultado calculado.
+
+## Adendo 2 — 2026-12-10, regras do WDO para a etapa 2 (antes de qualquer resultado)
+
+Fixado olhando só os horários das barras do `WDO@N`, sem calcular nenhum resultado:
+
+- **Fim do pregão:** a última barra é a das 18:29 (fim 18:30). Até 2023, no horário de
+  verão americano, era a das 17:59 (fim 18:00). Vale a mesma convenção do WIN: "fim do dia"
+  é o fechamento da última barra.
+- **Vencimento:** o WDO vence no primeiro dia útil de cada mês. Ficam de fora o primeiro
+  pregão de cada mês e o seguinte.
+- **Contrato:** tick de 0,5 ponto, que vale R$ 5 (R$ 10 por ponto). O custo é de 2,5 ticks
+  por ida e volta, ou seja, **1,25 ponto**.
+- **Todos os parâmetros em A** (stops, alvos, filtros) e os horários (09:00, 09:30, 10:00,
+  NY etc.) ficam iguais aos do WIN. As 09:00 do WDO são a abertura do pregão, como no WIN.
+- **ROD_F e NAV** rodam com as regras dos pré-registros originais, trocando só o fim do
+  pregão e o vencimento pelos do WDO.

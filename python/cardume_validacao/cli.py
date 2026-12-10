@@ -11,9 +11,11 @@ Exemplos:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 import numpy as np
+import pandas as pd
 
 from . import benchmark, custos, io_mt5, metricas, montecarlo, pbo
 
@@ -227,6 +229,36 @@ def _cmd_minbtl(a) -> int:
     return 0
 
 
+def _cmd_lote(a) -> int:
+    from . import estrategias, lote  # noqa: F401  (registra as estrategias)
+    from .momentum import ler_barras
+
+    mercado = lote.MERCADOS[a.mercado]
+    barras = ler_barras(a.arquivo)
+    if a.ate:
+        barras = barras[barras["t"] < pd.Timestamp(a.ate)]
+    dias, excl = lote.preparar(barras, mercado)
+    nomes = a.estrategias.split(",") if a.estrategias else None
+    print(f"{mercado.nome}: {len(dias)} pregoes validos ({dias[0].dia:%Y-%m-%d} a {dias[-1].dia:%Y-%m-%d}), "
+          f"{len(excl)} excluidos; custo {mercado.custo_pts} pts por ida e volta")
+    ops = lote.rodar(dias, nomes)
+    res = lote.avaliar(ops, dias, mercado, a.n_testes)
+    for r in res.itertuples():
+        print(f"
+{r.estrategia}: {r.n_ops} operacoes; bruto {r.bruto_op:+.1f} liquido {r.liquido_op:+.1f} pts/op; "
+              f"acerto {r.acerto:.1%} payoff {r.payoff:.2f} fator de lucro {r.fator_lucro:.2f}")
+        print(f"   total R$ {r.total_reais:+,.0f}; rebaixamento R$ {r.max_rebaixamento_pts * mercado.valor_ponto:,.0f}; "
+              f"maior sequencia de perdas {r.maior_seq_perdas}; stops {r.stops} alvos {r.alvos}")
+        print(f"   p {r.p:.4f} (Holm {r.p_holm:.3f}); vs aleatorio {r.p_vs_aleatorio:.4f}; DSR {r.dsr:.2f}; "
+              f"anos positivos {r.anos_positivos}/{r.n_anos}")
+    if a.saida:
+        os.makedirs(a.saida, exist_ok=True)
+        res.to_csv(os.path.join(a.saida, f"lote_{mercado.nome}.csv"), index=False)
+        for nome, o in ops.items():
+            o.to_csv(os.path.join(a.saida, f"lote_{mercado.nome}_{nome}.csv"), index=False)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="cardume-validacao", description="Validacao estatistica do Cardume")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -264,6 +296,15 @@ def main(argv=None) -> int:
     ac.add_argument("--ticks", help="pasta dados/ do coletor (bid/ask para medir a execucao)")
     ac.add_argument("--saida", help="pasta para gravar as operacoes")
     ac.set_defaults(f=_cmd_acompanhamento)
+
+    lo = sub.add_parser("lote", help="Estudo em lote de estrategias (pre-registrado)")
+    lo.add_argument("--arquivo", required=True, help="CSV de barras de 1 min")
+    lo.add_argument("--mercado", default="WIN", choices=["WIN", "WDO"])
+    lo.add_argument("--estrategias", help="nomes separados por virgula (padrao: todas)")
+    lo.add_argument("--n-testes", type=int, default=20, help="N do DSR")
+    lo.add_argument("--ate", help="usar barras antes desta data (AAAA-MM-DD)")
+    lo.add_argument("--saida", help="pasta para gravar resumo e operacoes")
+    lo.set_defaults(f=_cmd_lote)
 
     fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")
     fl.add_argument("--pasta", required=True, help="pasta com ticks_AAAAMMDD.csv")

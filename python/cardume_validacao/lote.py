@@ -43,6 +43,33 @@ class Mercado:
 
 WIN = Mercado("WIN", tick=5.0, valor_ponto=0.20, custo_pts=12.5)
 
+
+def fim_sessao_wdo(dia: pd.Timestamp, tempos: pd.Series) -> pd.Timestamp:
+    """WDO: ultima barra 18:29 (fim 18:30) ou 17:59 (fim 18:00, horario de verao americano ate 2023)."""
+    hm = tempos - dia
+    if ((hm >= pd.Timedelta(hours=18)) & (hm < pd.Timedelta(hours=18, minutes=30))).any():
+        return dia + pd.Timedelta(hours=18, minutes=30)
+    if ((hm >= pd.Timedelta(hours=17, minutes=30)) & (hm < pd.Timedelta(hours=18))).any():
+        return dia + pd.Timedelta(hours=18)
+    return pd.NaT
+
+
+def rolagem_wdo(dias: list[pd.Timestamp]) -> set:
+    """WDO vence no primeiro dia util do mes: exclui o primeiro pregao de cada mes e o seguinte."""
+    idx = pd.DatetimeIndex(sorted(dias))
+    fora = set()
+    for _, g in pd.Series(idx, index=idx).groupby(idx.to_period("M")):
+        fora.add(g.iloc[0])
+        k = idx.get_loc(g.iloc[0])
+        if k + 1 < len(idx):
+            fora.add(idx[k + 1])
+    return fora
+
+
+# tick 0,5 pt = R$ 5 -> R$ 10 por ponto; custo 2,5 ticks = 1,25 pt por ida e volta
+WDO = Mercado("WDO", tick=0.5, valor_ponto=10.0, custo_pts=1.25, fim_sessao=fim_sessao_wdo, rolagem=rolagem_wdo)
+MERCADOS = {"WIN": WIN, "WDO": WDO}
+
 ESTRATEGIAS: dict[str, Callable] = {}
 
 

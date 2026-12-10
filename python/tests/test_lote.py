@@ -94,3 +94,13 @@ def test_horario_de_verao_eua():
     assert horario_de_verao_eua(pd.Timestamp("2026-10-30"))
     assert not horario_de_verao_eua(pd.Timestamp("2026-11-02"))  # 1o domingo: 01/11
     assert horario_de_verao_eua(pd.Timestamp("2024-07-15")) and not horario_de_verao_eua(pd.Timestamp("2024-12-10"))
+
+
+def test_wdo_sessao_e_rolagem():
+    dia = pd.Timestamp("2025-03-04")
+    t = pd.Series(dia + pd.to_timedelta(np.arange(0, 570), unit="min") + pd.Timedelta(hours=9))
+    assert lote.fim_sessao_wdo(dia, t) == dia + pd.Timedelta(hours=18, minutes=30)
+    assert lote.fim_sessao_wdo(dia, t[t < dia + pd.Timedelta(hours=18)]) == dia + pd.Timedelta(hours=18)
+    dias = list(pd.bdate_range("2025-02-26", "2025-03-07"))
+    assert lote.rolagem_wdo(dias) == {pd.Timestamp("2025-02-26"), pd.Timestamp("2025-02-27"),
+                                      pd.Timestamp("2025-03-03"), pd.Timestamp("2025-03-04")}
