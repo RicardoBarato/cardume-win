@@ -302,6 +302,41 @@ def _cmd_gestao(a) -> int:
     return 0
 
 
+def _cmd_varrida(a) -> int:
+    from . import lote, varrida
+    from .momentum import ler_barras
+
+    barras = ler_barras(a.arquivo)
+    if a.ate:
+        barras = barras[barras["t"] < pd.Timestamp(a.ate)]
+    dias, excl = lote.preparar(barras, lote.WIN)
+    print(f"WIN: {len(dias)} pregoes validos ({dias[0].dia:%Y-%m-%d} a {dias[-1].dia:%Y-%m-%d}), {len(excl)} excluidos")
+    diario, eventos = varrida.parte_1(dias)
+    r1 = varrida.avaliar_1(diario)
+    print("\n" + "PARTE 1 - taxa de volta (varridas / rompimentos), real contra placebo")
+    for r in r1.itertuples():
+        print(f"{r.nivel:9s} rompimentos/dia {r.rompimentos_dia:.2f} (placebo {r.plac_rompimentos_dia:.2f}) "
+              f"varridas/dia {r.varridas_dia:.2f} taxa real {r.taxa_real:.1%} placebo {r.taxa_placebo:.1%} "
+              f"dif media {r.dif_media:+.3f} p {r.p:.4f} (Holm {r.p_holm:.3f}) anos+ {r.anos_pos}/{r.n_anos} "
+              f"pavio {r.pavio_pts:.0f} pts ({r.pavio_A:.3f} A) passa {r.passa}")
+    r2, ops = varrida.parte_2(dias, eventos)
+    print("\n" + "PARTE 2 - entrada a favor da volta")
+    for r in r2.itertuples():
+        print(f"{r.regra:9s} {r.n_ops} ops bruto {r.bruto_op:+.1f} liquido {r.liquido_op:+.1f} pts/op stop medio "
+              f"{r.stop_medio_pts:.0f} acerto {r.acerto:.1%} payoff {r.payoff:.2f} FL {r.fator_lucro:.2f} "
+              f"total R$ {r.total_reais:+,.0f} rebaixamento R$ {r.max_rebaixamento_pts * 0.2:,.0f} "
+              f"seq perdas {r.maior_seq_perdas} p {r.p:.4f} (Holm {r.p_holm:.3f}) vs aleatorio "
+              f"{r.p_vs_aleatorio:.4f} DSR {r.dsr:.2f} anos+ {r.anos_positivos}/{r.n_anos} passa {r.passa}")
+    if a.saida:
+        os.makedirs(a.saida, exist_ok=True)
+        r1.to_csv(os.path.join(a.saida, "varrida_parte_1.csv"), index=False)
+        diario.to_csv(os.path.join(a.saida, "varrida_parte_1_diario.csv"), index=False)
+        r2.to_csv(os.path.join(a.saida, "varrida_parte_2.csv"), index=False)
+        for nome, o in ops.items():
+            o.to_csv(os.path.join(a.saida, f"varrida_parte_2_{nome}.csv"), index=False)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="cardume-validacao", description="Validacao estatistica do Cardume")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -354,6 +389,12 @@ def main(argv=None) -> int:
     ge.add_argument("--parte", choices=["A", "B", "AB"], default="AB")
     ge.add_argument("--saida", help="pasta para gravar resumos e operacoes")
     ge.set_defaults(f=_cmd_gestao)
+
+    va = sub.add_parser("varrida", help="Varrida de stops (pre-registrado)")
+    va.add_argument("--arquivo", required=True, help="CSV de barras de 1 min")
+    va.add_argument("--ate", help="usar barras antes desta data (AAAA-MM-DD)")
+    va.add_argument("--saida", help="pasta para gravar resumos e operacoes")
+    va.set_defaults(f=_cmd_varrida)
 
     fl = sub.add_parser("fluxo", help="Estudo pre-registrado de fluxo do tape (Fase 2)")
     fl.add_argument("--pasta", required=True, help="pasta com ticks_AAAAMMDD.csv")
