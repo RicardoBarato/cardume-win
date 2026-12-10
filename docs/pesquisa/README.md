@@ -8,6 +8,7 @@ uma fonte equivalente.
 | [2026-12-metodos-winfut-mt5.md](2026-12-metodos-winfut-mt5.md) | Relatório consolidado: o que funciona, o que é viável no MT5, roadmap e tabela de viabilidade |
 | [2026-12-preregistro-fluxo.md](2026-12-preregistro-fluxo.md) | Pré-registro do estudo de fluxo do tape (Fase 2) e adendo 1 |
 | [2026-12-preregistro-momentum.md](2026-12-preregistro-momentum.md) | Pré-registro do momentum de fim de dia (Fase 1) |
+| [2026-12-preregistro-noise-area.md](2026-12-preregistro-noise-area.md) | Pré-registro da noise area + VWAP (Fase 1, segunda candidata) |
 | [2026-12-resultado-momentum.md](2026-12-resultado-momentum.md) | Resultado: nenhuma variante passou; ROD na janela do futuro chegou perto (+16 pts líquidos, mas caindo) |
 | [2026-12-resultado-fluxo.md](2026-12-resultado-fluxo.md) | Resultado: nenhuma medida de fluxo inferido passou (tabela em `dados/`) |
 | [notas/order_flow_mt5_b3.md](notas/order_flow_mt5_b3.md) | Order flow e o que o MT5 entrega na B3 (flags, book, tester) |
